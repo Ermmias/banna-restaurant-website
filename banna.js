@@ -385,10 +385,24 @@
       if (!a) return;
       if (/(google\.[a-z.]+\/maps|maps\.google\.)/.test(a.href)) {
         window.bannaConversion(window.BANNA_ADS.directionsLabel);
-        try { if (typeof gtag === 'function') gtag('event', 'get_directions', { source: 'maps_link' }); } catch (err) {}
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'get_directions', {
+              source: 'maps_link',
+              send_to: window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E'
+            });
+          }
+        } catch (err) {}
       }
       if (/^tel:/i.test(a.getAttribute('href') || '')) {
-        try { if (typeof gtag === 'function') gtag('event', 'click_to_call', { phone_number: '+12147580752' }); } catch (err) {}
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'click_to_call', {
+              phone_number: '+12147580752',
+              send_to: window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E'
+            });
+          }
+        } catch (err) {}
         if (window.BANNA_ADS.callLabel) window.bannaConversion(window.BANNA_ADS.callLabel);
       }
     }, true);

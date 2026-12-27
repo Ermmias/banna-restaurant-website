@@ -252,7 +252,15 @@
   function num(p) { if (typeof p === "number") return p; return parseFloat(String(p || "").replace(/[^0-9.]/g, "")) || 0; }
   function read() { try { var r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
   function write(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
-  function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
+  function track(name, params) {
+    try {
+      if (typeof window.gtag !== "function") return;
+      var payload = {};
+      if (params) for (var k in params) payload[k] = params[k];
+      if (!payload.send_to) payload.send_to = window.BANNA_GA4_ID || "G-9Y5F9Q5H4E";
+      window.gtag("event", name, payload);
+    } catch (e) {}
+  }
 
   /* Conversion on the confirmation screen. Fired once per order id (the screen
      survives reloads, and a double count would inflate Ads reporting). */
@@ -273,6 +281,7 @@
         if (label && typeof window.gtag === "function") {
           window.gtag("event", "conversion", { send_to: label, transaction_id: order, currency: "USD", value: total });
         }
+        track("purchase", { transaction_id: order, currency: "USD", value: total, items: items || [] });
       }
     } catch (e) {}
   }
