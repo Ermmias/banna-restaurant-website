@@ -38,8 +38,8 @@
           .fine{margin:8px 0 0;font:400 11.5px/1.4 Archivo,system-ui,sans-serif;color:#63513F}
           .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
           @media (prefers-reduced-motion:no-preference){button.fab{transition:background .2s ease,transform .2s ease}button.fab:hover{transform:translateY(-2px)}}
-          /* phones: let Klaviyo's own popup handle signup */
-          @media (max-width:640px){.wrap{display:none}}
+          /* phones: keep the gift bubble, parked above the sticky action bar */
+          @media (max-width:768px){.wrap{right:14px;bottom:calc(86px + env(safe-area-inset-bottom))}}
         </style>
         <div class="wrap">
           <div class="panel" hidden role="dialog" aria-label="Get a discount by email">
@@ -126,16 +126,25 @@
   setInterval(function () {
     var busy = false;
     try { busy = !!(window.BannaCart && window.BannaCart.count && window.BannaCart.count() > 0); } catch (e) {}
+    var stickyOn = false;
+    try {
+      var bar = document.getElementById("banna-mobile-cta");
+      stickyOn = !!(bar && !bar.hidden && matchMedia("(max-width:768px)").matches && getComputedStyle(bar).display !== "none");
+    } catch (e) {}
     /* Klaviyo's hosted teaser (fixed, z-index 90000) is injected long after the
        first tick, so this pass runs EVERY tick — no caching guard — or a teaser
        that appears later never gets moved off the order bar. */
     document.querySelectorAll('[class*="kl-teaser"]').forEach(function (el) {
-      var w = busy ? "translateY(-96px)" : "";
+      var stickyH2 = 64;
+      try { if (stickyOn && bar) stickyH2 = Math.ceil(bar.getBoundingClientRect().height) || 64; } catch (e) {}
+      var w = busy ? "translateY(-96px)" : (stickyOn ? ("translateY(-" + (stickyH2 + 8) + "px)") : "");
       if (el.style.transform === w) return;
       el.style.transition = "transform .2s ease";
       el.style.transform = w;
     });
-    var want = busy ? "104px" : "18px";
+    var stickyH = 64;
+    try { if (stickyOn && bar) stickyH = Math.ceil(bar.getBoundingClientRect().height) || 64; } catch (e) {}
+    var want = busy ? "104px" : (stickyOn ? (stickyH + 12) + "px" : "18px");
     if (want === last) return;
     last = want;
     wraps().forEach(function (w) { w.style.bottom = want; });
