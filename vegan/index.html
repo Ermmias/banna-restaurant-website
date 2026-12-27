@@ -320,10 +320,12 @@
     @media (max-width:1000px){
       nav [data-screen-label="nav-links"]>a{display:none!important}
     }
-    .fan-fav-pill{position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;background:#C7452B;color:#FFFFFF;font:800 11px 'Archivo';letter-spacing:0.08em;text-transform:uppercase;padding:6px 11px;border-radius:100px;box-shadow:0 8px 18px -8px rgba(0,0,0,0.55);white-space:nowrap}
-    .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 3px rgba(199,69,43,0.14),0 16px 32px -16px rgba(27,21,18,0.35),0 0 24px rgba(176,122,43,0.22)!important}
+    .fan-fav-pill{position:absolute;top:10px;left:10px;z-index:4;display:inline-flex;align-items:center;gap:5px;background:#C7452B;color:#FFFFFF;font:800 12px 'Archivo';letter-spacing:0.06em;text-transform:uppercase;padding:7px 12px;border-radius:100px;box-shadow:0 8px 18px -8px rgba(0,0,0,0.55);white-space:nowrap}
+    .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 4px rgba(199,69,43,0.16),0 18px 36px -16px rgba(27,21,18,0.38),0 0 28px rgba(176,122,43,0.28)!important;background:#FFFCF8!important}
+    .fan-fav-note{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;background:#F8E8E3;color:#C7452B;font:800 11.5px 'Archivo';letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap}
     @media (max-width:640px){
-      .fan-fav-pill{font-size:9px;padding:5px 7px;letter-spacing:0.03em;top:8px;left:8px}
+      .dish-photo>.fan-fav-pill{top:7px;left:7px;font-size:10px!important;padding:5px 8px!important;letter-spacing:0.04em}
+      .fan-fav-note{font-size:10px;padding:4px 8px}
     }
   </style>
   <script type="application/ld+json">
@@ -724,7 +726,7 @@
             <div aria-hidden="true" style="position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(253,249,244,0.92);box-shadow:0 2px 8px rgba(27,21,18,0.22);display:flex;align-items:center;justify-content:center;color:#1B1512;font:700 13px 'Archivo'">⤢</div>
             <img src="../img/veggie-combo.jpg" alt="Dish photo" style="width:100%;height:clamp(140px,30vw,180px);object-fit:cover;display:block" decoding="async"></image-slot>
             
-              <div class="fan-fav-pill">#1 Fan Favorite</div>
+              <div class="fan-fav-pill">★ #1 Fan Favorite</div>
             
             <div style="position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;background:rgba(253,249,244,0.94);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(27,21,18,0.18);white-space:nowrap">
               <span style="display:inline-flex;align-items:center;gap:1px">
@@ -752,6 +754,7 @@
               <span style="font:600 14px 'Archivo';color:#9C6B15;white-space:nowrap">$29.75</span>
             </div>
             
+              <span class="fan-fav-note">Best vegan plate</span>
               <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;background:#EDF2E8;color:#3E6B2E;font:700 11.5px 'Archivo';white-space:nowrap"><span aria-hidden="true" style="width:5px;height:5px;border-radius:50%;background:#4F7A3A"></span><span data-t="98">Feeds 3–4</span></span>
             
             <p style="font:600 13px/1.5 'Archivo';color:rgba(27,21,18,0.62);margin:0;text-wrap:pretty">A full beyaynetu platter: shiro, misir wot, collard greens, cabbage and salad over injera.</p>

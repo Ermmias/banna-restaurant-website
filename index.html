@@ -393,29 +393,6 @@
       nav>div:last-child>a+a{padding:0 10px!important;margin-left:5px!important}
     }
     nav details>div{max-height:calc(100dvh - 264px)!important;min-height:150px!important;padding-bottom:88px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
-    .fan-fav-spotlight{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0;margin:0 0 28px;background:#1B1512;border-radius:24px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(27,21,18,0.55),0 0 0 1px rgba(176,122,43,0.28)}
-    .fan-fav-photo{position:relative;min-height:248px;background:#2A211C}
-    .fan-fav-photo img{width:100%;height:100%;min-height:248px;object-fit:cover;display:block}
-    .fan-fav-copy{padding:clamp(22px,3.4vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px;color:#FDF9F4;min-width:0}
-    .fan-fav-kicker{font:700 11.5px 'Archivo';letter-spacing:0.22em;text-transform:uppercase;color:#E8B26A}
-    .fan-fav-copy h3{margin:0;font:700 clamp(26px,3.2vw,38px)/1.05 'Baloo 2';letter-spacing:-0.02em;color:#FDF9F4}
-    .fan-fav-copy p{margin:0;font:500 15px/1.55 'Archivo';color:rgba(253,249,244,0.78);max-width:42ch}
-    .fan-fav-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font:700 13.5px 'Archivo';color:#E8B26A}
-    .fan-fav-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:48px;padding:0 22px;border-radius:100px;background:#C7452B;color:#FFFFFF;font:800 14px 'Archivo';box-shadow:0 8px 18px -8px rgba(199,69,43,0.75)}
-    .fan-fav-cta:hover{background:#A93720;color:#FFFFFF}
-    .fan-fav-pill{position:absolute;top:14px;left:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:#C7452B;color:#FFFFFF;font:800 11px 'Archivo';letter-spacing:0.08em;text-transform:uppercase;padding:7px 12px;border-radius:100px;box-shadow:0 8px 18px -8px rgba(0,0,0,0.55);white-space:nowrap}
-    .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 3px rgba(199,69,43,0.14),0 18px 36px -18px rgba(27,21,18,0.4),0 0 26px rgba(176,122,43,0.22)!important}
-    .fan-fav-card .fan-fav-pill{top:10px;left:10px}
-    @media (max-width:760px){
-      .fan-fav-spotlight{grid-template-columns:1fr;border-radius:20px;margin-bottom:20px}
-      .fan-fav-photo,.fan-fav-photo img{min-height:188px;height:188px}
-      .fan-fav-copy{padding:18px 18px 20px;gap:10px}
-      .fan-fav-copy h3{font-size:26px}
-      .fan-fav-cta{width:100%;max-width:100%;align-self:stretch;padding:0 16px}
-    }
-    @media (max-width:640px){
-      .fan-fav-card .fan-fav-pill{font-size:9.5px;padding:5px 8px;letter-spacing:0.04em;top:8px;left:8px}
-    }
 </style>
 <style>.hv0:hover{opacity:1;transform:scale(1.1)}
 .hv1:hover{opacity:1;transform:scale(1.1)}
@@ -605,19 +582,6 @@
       </div>
     </div>
     <div style="font:500 13px 'Archivo';color:#3E2A15;margin-bottom:22px">Beer, wine &amp; cocktails are dine-in only.</div>
-    <aside class="fan-fav-spotlight" data-screen-label="fan-favorite-spotlight" aria-label="Number 1 fan favorite meal">
-      <div class="fan-fav-photo">
-        <img src="img/veggie-combo.jpg" alt="Veggie Special Combo platter with injera, shiro, lentils, greens, and salad" width="720" height="405" decoding="async">
-        <span class="fan-fav-pill">#1 Fan Favorite</span>
-      </div>
-      <div class="fan-fav-copy">
-        <div class="fan-fav-kicker">Guest favorite · Vegan</div>
-        <h3>Veggie Special Combo</h3>
-        <p>A colorful platter of assorted vegetarian dishes bursting with fresh flavor. Serves three.</p>
-        <div class="fan-fav-meta"><span>$29.75</span><span aria-hidden="true">·</span><span>Serves three</span><span aria-hidden="true">·</span><span>Mild</span></div>
-        <a class="fan-fav-cta" href="/menu/">View and order on the menu →</a>
-      </div>
-    </aside>
     <div class="dish-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:24px">
       
         <div class="rank-num" aria-hidden="true">1</div>
@@ -709,12 +673,11 @@
         </article>
       
         <div class="rank-num" aria-hidden="true">3</div>
-        <article class="dish-card hv30 fan-fav-card" data-idx="2" data-cat="combo" data-dish="{&quot;n&quot;:&quot;Veggie Special Combo&quot;,&quot;p&quot;:&quot;$29.75&quot;,&quot;d&quot;:&quot;A colorful platter of assorted vegetarian dishes bursting with fresh flavor. Serves three.&quot;,&quot;s&quot;:&quot;./img/veggie-combo.jpg&quot;,&quot;u&quot;:&quot;https://banna-restaurant.cloveronline.com/menu/veggie-special-combo-QBXFDHZR179P0&quot;,&quot;c&quot;:&quot;Order on Clover&quot;,&quot;h&quot;:&quot;Mild&quot;}" style="display:flex;flex-direction:column;background:#fff;border:1px solid rgba(27,21,18,0.1);border-radius:22px;overflow:hidden;box-shadow:0 22px 44px -22px rgba(27,21,18,0.45),0 6px 14px -8px rgba(27,21,18,0.22);min-width:0;text-align:left;transform:translateY(0);transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease">
+        <article class="dish-card hv30" data-idx="2" data-cat="combo" data-dish="{&quot;n&quot;:&quot;Veggie Special Combo&quot;,&quot;p&quot;:&quot;$29.75&quot;,&quot;d&quot;:&quot;A colorful platter of assorted vegetarian dishes bursting with fresh flavor. Serves three.&quot;,&quot;s&quot;:&quot;./img/veggie-combo.jpg&quot;,&quot;u&quot;:&quot;https://banna-restaurant.cloveronline.com/menu/veggie-special-combo-QBXFDHZR179P0&quot;,&quot;c&quot;:&quot;Order on Clover&quot;,&quot;h&quot;:&quot;Mild&quot;}" style="display:flex;flex-direction:column;background:#fff;border:1px solid rgba(27,21,18,0.1);border-radius:22px;overflow:hidden;box-shadow:0 22px 44px -22px rgba(27,21,18,0.45),0 6px 14px -8px rgba(27,21,18,0.22);min-width:0;text-align:left;transform:translateY(0);transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease">
           <div class="dish-photo" title="Tap to enlarge" style="position:relative;min-width:0;height:clamp(140px,30vw,180px);overflow:hidden;cursor:zoom-in" data-zoom="1">
             <img src="img/veggie-combo.jpg" alt="Dish photo" style="width:100%;height:clamp(140px,30vw,180px);object-fit:cover;display:block" decoding="async"></image-slot>
             
               <div class="rank-pill" style="position:absolute;top:10px;left:10px;background:#1B1512;color:#B07A2B;font:600 11px 'Archivo';padding:5px 10px;border-radius:100px;white-space:nowrap">#3 MOST LIKED</div>
-              <div class="fan-fav-pill">#1 Fan Favorite</div>
             
             <div style="position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;background:rgba(253,249,244,0.94);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(27,21,18,0.18);white-space:nowrap">
               <span style="display:inline-flex;align-items:center;gap:1px">
