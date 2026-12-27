@@ -324,7 +324,8 @@
     .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 4px rgba(199,69,43,0.16),0 18px 36px -16px rgba(27,21,18,0.38),0 0 28px rgba(176,122,43,0.28)!important;background:#FFFCF8!important}
     .fan-fav-note{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;background:#F8E8E3;color:#C7452B;font:800 11.5px 'Archivo';letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap}
     @media (max-width:640px){
-      .dish-photo>.fan-fav-pill{top:7px;left:7px;font-size:10px!important;padding:5px 8px!important;letter-spacing:0.04em}
+      .dish-photo>.fan-fav-pill{top:7px;left:7px;max-width:calc(100% - 48px);font-size:9px!important;padding:4px 7px!important;letter-spacing:0.03em}
+      .fan-fav-card .dish-photo>div[aria-hidden="true"]{width:26px!important;height:26px!important;padding:0!important;top:7px!important;right:7px!important;box-sizing:border-box!important}
       .fan-fav-note{font-size:10px;padding:4px 8px}
     }
   </style>
@@ -726,7 +727,7 @@
             <div aria-hidden="true" style="position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(253,249,244,0.92);box-shadow:0 2px 8px rgba(27,21,18,0.22);display:flex;align-items:center;justify-content:center;color:#1B1512;font:700 13px 'Archivo'">⤢</div>
             <img src="../img/veggie-combo.jpg" alt="Dish photo" style="width:100%;height:clamp(140px,30vw,180px);object-fit:cover;display:block" decoding="async"></image-slot>
             
-              <div class="fan-fav-pill">★ #1 Fan Favorite</div>
+              <div class="fan-fav-pill">#1 Fan Favorite</div>
             
             <div style="position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;background:rgba(253,249,244,0.94);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(27,21,18,0.18);white-space:nowrap">
               <span style="display:inline-flex;align-items:center;gap:1px">
