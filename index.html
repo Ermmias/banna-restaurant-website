@@ -401,7 +401,7 @@
     .fan-fav-copy h3{margin:0;font:700 clamp(26px,3.2vw,38px)/1.05 'Baloo 2';letter-spacing:-0.02em;color:#FDF9F4}
     .fan-fav-copy p{margin:0;font:500 15px/1.55 'Archivo';color:rgba(253,249,244,0.78);max-width:42ch}
     .fan-fav-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font:700 13.5px 'Archivo';color:#E8B26A}
-    .fan-fav-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:48px;padding:0 22px;border-radius:100px;background:#C7452B;color:#FFFFFF;font:800 14px 'Archivo';box-shadow:0 8px 18px -8px rgba(199,69,43,0.75)}
+    .fan-fav-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;box-sizing:border-box;max-width:100%;min-height:48px;padding:0 22px;border-radius:100px;background:#C7452B;color:#FFFFFF;font:800 14px 'Archivo';box-shadow:0 8px 18px -8px rgba(199,69,43,0.75)}
     .fan-fav-cta:hover{background:#A93720;color:#FFFFFF}
     .fan-fav-pill{position:absolute;top:14px;left:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:#C7452B;color:#FFFFFF;font:800 11px 'Archivo';letter-spacing:0.08em;text-transform:uppercase;padding:7px 12px;border-radius:100px;box-shadow:0 8px 18px -8px rgba(0,0,0,0.55);white-space:nowrap}
     .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 3px rgba(199,69,43,0.14),0 18px 36px -18px rgba(27,21,18,0.4),0 0 26px rgba(176,122,43,0.22)!important}
@@ -411,7 +411,7 @@
       .fan-fav-photo,.fan-fav-photo img{min-height:188px;height:188px}
       .fan-fav-copy{padding:18px 18px 20px;gap:10px}
       .fan-fav-copy h3{font-size:26px}
-      .fan-fav-cta{width:100%;align-self:stretch}
+      .fan-fav-cta{width:100%;max-width:100%;align-self:stretch;padding:0 16px}
     }
     @media (max-width:640px){
       .fan-fav-card .fan-fav-pill{font-size:9.5px;padding:5px 8px;letter-spacing:0.04em;top:8px;left:8px}
