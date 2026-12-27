@@ -10,6 +10,7 @@ Injera platters, tibs (Awaze Lamb Tibs, Shekla Beef Tibs, Chicken Tibs), wats (D
 - [Menu](https://bannarestaurant.com/menu/): full menu with prices, photos and heat levels.
 - [Vegan](https://bannarestaurant.com/vegan/): vegan and vegetarian Ethiopian/Eritrean dishes in Dallas.
 - [About](https://bannarestaurant.com/about/): the family, the kitchen and our story on Skillman Street.
+- [Blog](https://bannarestaurant.com/blog/): guides to injera, vegan Tsom plates, the buna coffee ceremony, berbere wats, and the Banna newsletter.
 - [Reviews](https://bannarestaurant.com/reviews/): Google reviews from Dallas guests.
 - [FAQ](https://bannarestaurant.com/faq/): hours, prices, parking, delivery, catering and reservations.
 - [Contact](https://bannarestaurant.com/contact/): directions, phone, email, catering and hiring.
