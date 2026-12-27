@@ -329,6 +329,11 @@
     @media (max-width:1000px){
       nav [data-screen-label="nav-links"]>a{display:none!important}
     }
+    .fan-fav-pill{position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;background:#C7452B;color:#FFFFFF;font:800 11px 'Archivo';letter-spacing:0.08em;text-transform:uppercase;padding:6px 11px;border-radius:100px;box-shadow:0 8px 18px -8px rgba(0,0,0,0.55);white-space:nowrap}
+    .fan-fav-card{border:2px solid #C7452B!important;box-shadow:0 0 0 3px rgba(199,69,43,0.14),0 16px 32px -16px rgba(27,21,18,0.35),0 0 24px rgba(176,122,43,0.22)!important}
+    @media (max-width:640px){
+      .fan-fav-pill{font-size:9px;padding:5px 7px;letter-spacing:0.03em;top:8px;left:8px}
+    }
 </style>
 <style>.hv0:hover{opacity:1;transform:scale(1.1)}
 .hv1:hover{opacity:1;transform:scale(1.1)}
@@ -647,12 +652,12 @@
           </div>
         </article>
       
-        <article class="dish-card" data-idx="2" data-cat="combo" data-dish="{&quot;n&quot;:&quot;Veggie Special Combo&quot;,&quot;p&quot;:&quot;$29.75&quot;,&quot;d&quot;:&quot;A colorful platter of assorted vegetarian dishes bursting with fresh flavor. Serves three.&quot;,&quot;s&quot;:&quot;../img/veggie-combo.jpg&quot;,&quot;u&quot;:&quot;https://banna-restaurant.cloveronline.com/menu/veggie-special-combo-QBXFDHZR179P0&quot;,&quot;c&quot;:&quot;See on Clover&quot;,&quot;h&quot;:&quot;Mild&quot;}" style="display:flex;flex-direction:column;background:#fff;border:1px solid rgba(27,21,18,0.14);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(27,21,18,0.08);min-width:0;text-align:left">
+        <article class="dish-card fan-fav-card" data-idx="2" data-cat="combo" data-dish="{&quot;n&quot;:&quot;Veggie Special Combo&quot;,&quot;p&quot;:&quot;$29.75&quot;,&quot;d&quot;:&quot;A colorful platter of assorted vegetarian dishes bursting with fresh flavor. Serves three.&quot;,&quot;s&quot;:&quot;../img/veggie-combo.jpg&quot;,&quot;u&quot;:&quot;https://banna-restaurant.cloveronline.com/menu/veggie-special-combo-QBXFDHZR179P0&quot;,&quot;c&quot;:&quot;See on Clover&quot;,&quot;h&quot;:&quot;Mild&quot;}" style="display:flex;flex-direction:column;background:#fff;border:1px solid rgba(27,21,18,0.14);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(27,21,18,0.08);min-width:0;text-align:left">
           <div class="dish-photo" title="Tap to enlarge" style="position:relative;min-width:0;height:clamp(140px,30vw,180px);overflow:hidden;cursor:zoom-in" data-zoom="1">
             <div aria-hidden="true" style="position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(253,249,244,0.92);box-shadow:0 2px 8px rgba(27,21,18,0.22);display:flex;align-items:center;justify-content:center;color:#1B1512;font:700 13px 'Archivo'">&#10530;</div>
             <img src="../img/veggie-combo.jpg" alt="Dish photo" style="width:100%;height:clamp(140px,30vw,180px);object-fit:cover;display:block" decoding="async"></image-slot>
             
-              <div style="position:absolute;top:10px;left:10px;background:#1B1512;color:#B07A2B;font:600 11px 'Archivo';padding:5px 10px;border-radius:100px;white-space:nowrap">#3 MOST LIKED</div>
+              <div class="fan-fav-pill">#1 Fan Favorite</div>
             
             <div style="position:absolute;bottom:10px;left:10px;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;background:rgba(253,249,244,0.94);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(27,21,18,0.18);white-space:nowrap">
               <span style="display:inline-flex;align-items:center;gap:1px">
