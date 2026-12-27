@@ -256,15 +256,23 @@
 
   /* Conversion on the confirmation screen. Fired once per order id (the screen
      survives reloads, and a double count would inflate Ads reporting). */
-  function trackConfirmed(order, total, items) {
+  function trackConfirmed(order, total, items, preview) {
     try {
       var seen = "banna_conv_" + (order || "");
       if (!order || localStorage.getItem(seen) === "1") return;
       localStorage.setItem(seen, "1");
       track("order_confirmed", { transaction_id: order, currency: "USD", value: total, items: items || [] });
-      var label = window.BANNA_ADS_CONVERSION || "";
-      if (label && typeof window.gtag === "function") {
-        window.gtag("event", "conversion", { send_to: label, transaction_id: order, currency: "USD", value: total });
+      if (preview) return;
+      /* Purchase conversions stopped in Oct 2026 because this label was left
+         blank after Clover click tracking was turned off. Prefer trackPurchase
+         (enhanced conversions + order value); fall back to the config send_to. */
+      if (typeof window.trackPurchase === "function") {
+        window.trackPurchase({ orderNumber: order, total: total });
+      } else {
+        var label = window.BANNA_ADS_CONVERSION || "AW-16929805337/LSGDCISaj-ocEJmo4Yg_";
+        if (label && typeof window.gtag === "function") {
+          window.gtag("event", "conversion", { send_to: label, transaction_id: order, currency: "USD", value: total });
+        }
       }
     } catch (e) {}
   }
@@ -568,7 +576,7 @@
           });
         }
         self.cart = []; self.step = "done"; self.orderId = null; self.eta = null; self.commit(true);
-        trackConfirmed(self.order && self.order.id, self.order && self.order.total, []);
+        trackConfirmed(self.order && self.order.id, self.order && self.order.total, [], true);
       };
       var go = this.root.querySelector("[data-go]");
       if (go) go.onclick = function () {
