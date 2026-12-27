@@ -327,32 +327,43 @@
     }, true);
   })();
 
-  /* ---------- Google Ads: Get Directions conversion ----------
-     Delegated so every "Get Directions" link on every page is covered.
-     Swap the label below for the real one from Google Ads
-     (Conversions > your Directions action > Tag setup > send_to value after the slash). */
+  /* ---------- Google Ads conversions ----------
+     Labels live in banna-config.js so they can be pasted in one place.
+     A blank or *_LABEL value does not fire. */
+  function adsLabel(sendTo, fallback) {
+    var raw = sendTo || fallback || '';
+    if (!raw || /_LABEL$/.test(raw)) return '';
+    return raw.indexOf('/') === -1 ? raw : raw.split('/').pop();
+  }
   window.BANNA_ADS = window.BANNA_ADS || {
     id: 'AW-16929805337',
-    directionsLabel: 'DIRECTIONS_LABEL', // replace
-    cloverLabel: 'LSGDCISaj-ocEJmo4Yg_', // outbound order click (live)
-    internalLabel: 'LSGDCISaj-ocEJmo4Yg_' // "Purchase" action — real paid orders only (trackPurchase)
+    directionsLabel: adsLabel(window.BANNA_ADS_DIRECTIONS, 'iUeVCMa7uawaEJmo4Yg_'),
+    callLabel: adsLabel(window.BANNA_ADS_CALL, ''),
+    cloverLabel: 'LSGDCISaj-ocEJmo4Yg_',
+    internalLabel: adsLabel(window.BANNA_ADS_CONVERSION, 'LSGDCISaj-ocEJmo4Yg_')
   };
   window.bannaConversion = function (label, params) {
     var c = window.BANNA_ADS;
-    if (!label || /_LABEL$/.test(label)) return false;      // placeholder not yet replaced
+    if (!label || /_LABEL$/.test(label)) return false;
     if (typeof gtag !== 'function') return false;
     var payload = { send_to: c.id + '/' + label };
     if (params) for (var k in params) payload[k] = params[k];
     gtag('event', 'conversion', payload);
     return true;
   };
-  /* Google Ads purchase conversion — fired once, when the "Order confirmed"
-     screen opens after a real card charge. transaction_id stops double counts. */
+  /* Google Ads purchase conversion — fired once per order id after a real
+     card charge, and again from the confirmation screen as a safety net.
+     localStorage + transaction_id stop double counts. */
   window.trackPurchase = function (order) {
     if (!order || /TEST/i.test(order.customerName || '')) return false;
     var c = window.BANNA_ADS;
-    if (!c.internalLabel || /_LABEL$/.test(c.internalLabel)) return false;
+    var label = c.internalLabel || adsLabel(window.BANNA_ADS_CONVERSION, '');
+    if (!label || /_LABEL$/.test(label)) return false;
     if (typeof gtag !== 'function') return false;
+    var seen = 'banna_ads_purchase_' + (order.orderNumber || '');
+    try {
+      if (order.orderNumber && localStorage.getItem(seen) === '1') return true;
+    } catch (e) {}
     var digits = String(order.phone || '').replace(/\D/g, '');
     if (digits.length === 10) digits = '1' + digits;
     var ud = {};
@@ -360,19 +371,79 @@
     if (digits.length === 11) ud.phone_number = '+' + digits;
     if (ud.email || ud.phone_number) gtag('set', 'user_data', ud);
     gtag('event', 'conversion', {
-      send_to: c.id + '/' + c.internalLabel,
+      send_to: c.id + '/' + label,
       value: Number(order.total) || 0,
       currency: 'USD',
       transaction_id: order.orderNumber
     });
+    try { if (order.orderNumber) localStorage.setItem(seen, '1'); } catch (e) {}
     return true;
   };
   (function () {
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || !/(google\.[a-z.]+\/maps|maps\.google\.)/.test(a.href)) return;
-      window.bannaConversion(window.BANNA_ADS.directionsLabel);
+      if (!a) return;
+      if (/(google\.[a-z.]+\/maps|maps\.google\.)/.test(a.href)) {
+        window.bannaConversion(window.BANNA_ADS.directionsLabel);
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'get_directions', {
+              source: 'maps_link',
+              send_to: window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E'
+            });
+          }
+        } catch (err) {}
+      }
+      if (/^tel:/i.test(a.getAttribute('href') || '')) {
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'click_to_call', {
+              phone_number: '+12147580752',
+              send_to: window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E'
+            });
+          }
+        } catch (err) {}
+        if (window.BANNA_ADS.callLabel) window.bannaConversion(window.BANNA_ADS.callLabel);
+      }
     }, true);
+  })();
+
+  /* Sticky mobile Call / Order / Directions bar. Hidden while the cart bar
+     is open so the two never stack on top of each other. */
+  (function () {
+    if (document.getElementById('banna-mobile-cta')) return;
+    var maps = 'https://www.google.com/maps/dir/?api=1&destination=Banna+Restaurant+%26+Bar%2C+9560+Skillman+St+%23120%2C+Dallas%2C+TX+75243';
+    var style = document.createElement('style');
+    style.textContent = [
+      '.banna-mobile-cta{display:none}',
+      '@media (max-width:640px){',
+      '.banna-mobile-cta{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;z-index:140;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#1B1512;box-shadow:0 -8px 24px rgba(27,21,18,.28)}',
+      '.banna-mobile-cta a{flex:1 1 0!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:46px;margin:0!important;padding:0 8px!important;border-radius:100px;font:800 13.5px Archivo,system-ui,sans-serif;text-decoration:none}',
+      '.banna-mobile-cta .cta-call,.banna-mobile-cta .cta-dir{background:transparent;color:#F6EBD9;border:1px solid rgba(246,235,217,.28)}',
+      '.banna-mobile-cta .cta-order{background:#C7452B;color:#fff;border:1px solid #A93720}',
+      'body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}',
+      '[data-screen-label="footer"]{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}',
+      '.hero-late-note{display:block}',
+      '}'
+    ].join('');
+    document.head.appendChild(style);
+    var bar = document.createElement('div');
+    bar.id = 'banna-mobile-cta';
+    bar.className = 'banna-mobile-cta';
+    bar.setAttribute('role', 'navigation');
+    bar.setAttribute('aria-label', 'Call, order, or get directions');
+    bar.innerHTML =
+      '<a class="cta-call" href="tel:+12147580752">Call</a>' +
+      '<a class="cta-order" href="/menu/#order">Order</a>' +
+      '<a class="cta-dir" href="' + maps + '" target="_blank" rel="noopener">Directions</a>';
+    document.body.appendChild(bar);
+    function sync() {
+      var count = 0;
+      try { count = window.BannaCart && window.BannaCart.count ? window.BannaCart.count() : 0; } catch (e) {}
+      bar.style.display = count ? 'none' : '';
+    }
+    sync();
+    setInterval(sync, 800);
   })();
 
   /* ---------- nav dropdown ----------

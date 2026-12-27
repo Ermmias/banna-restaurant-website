@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent
 
 SOCIAL = r'''
   <div class="social-bar" style="display:flex;justify-content:center;align-items:center;gap:18px;padding:7px 12px;background:#1B1512;line-height:1">
-    <a class="hv0" href="https://www.instagram.com/banna_restaruant_bar/" target="_blank" aria-label="Instagram" style="display:flex;opacity:.92">
+    <a class="hv0" href="https://www.instagram.com/banna_restaurant/" target="_blank" aria-label="Instagram" style="display:flex;opacity:.92">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" stroke="#E9E0D4" stroke-width="2"></rect><circle cx="12" cy="12" r="4.5" stroke="#E9E0D4" stroke-width="2"></circle><circle cx="17.3" cy="6.7" r="1.3" fill="#E9E0D4"></circle></svg>
     </a>
     <a class="hv1" href="https://www.facebook.com/profile.php?id=61593342351493" target="_blank" aria-label="Facebook" style="display:flex;opacity:.92">
@@ -83,11 +83,11 @@ def nav(img_prefix):
           <div class="more-page" style="height:1px;background:#E8D9BE;margin:4px 2px"></div>
           <a class="hv11" href="/vegan/" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px;color:#3F6B2A">Vegan menu</a>
           <a class="hv11" href="/blog/" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px"><span data-t="10">Blog</span></a>
-          <a class="hv12" href="/contact/#catering" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Catering &amp; trays</a>
+          <a class="hv12" href="/catering/" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Catering &amp; trays</a>
           <a class="hv13" href="/contact/" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px"><span data-t="11">Contact</span></a>
           <a class="hv14" href="/menu/#order" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px"><span data-t="12">Order Online</span></a>
           <div style="height:1px;background:#E8D9BE;margin:4px 2px"></div>
-          <a class="hv15" href="https://www.instagram.com/banna_restaruant_bar/" target="_blank" rel="noopener" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Instagram</a>
+          <a class="hv15" href="https://www.instagram.com/banna_restaurant/" target="_blank" rel="noopener" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Instagram</a>
           <a class="hv16" href="https://www.facebook.com/profile.php?id=61593342351493" target="_blank" rel="noopener" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Facebook</a>
           <a class="hv17" href="https://www.tiktok.com/@banna_restaurant" target="_blank" rel="noopener" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">TikTok</a>
           <a class="hv18" href="https://www.yelp.com/biz/banna-restaurant-and-bar-dallas-4" target="_blank" rel="noopener" style="font:600 14px 'Archivo';white-space:nowrap;padding:8px 10px;border-radius:10px">Yelp</a>
@@ -141,7 +141,7 @@ def footer(img_prefix):
         <div>
           <div class="footer-col-title"><span data-t="48">FOLLOW &amp; REVIEW</span></div>
           <div class="footer-col">
-            <a href="https://www.instagram.com/banna_restaruant_bar/" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.instagram.com/banna_restaurant/" target="_blank" rel="noopener">Instagram</a>
             <a href="https://www.facebook.com/profile.php?id=61593342351493" target="_blank" rel="noopener">Facebook</a>
             <a href="https://www.tiktok.com/@banna_restaurant" target="_blank" rel="noopener">TikTok</a>
             <a href="https://www.yelp.com/biz/banna-restaurant-and-bar-dallas-4" target="_blank" rel="noopener">Yelp</a>
@@ -229,7 +229,7 @@ def head(title, description, canonical, img_prefix, css_href, preload, extra_ld=
     function load(){{
       if(fired)return; fired=true;
       var g=document.createElement('script');
-      g.async=true; g.src='https://www.googletagmanager.com/gtag/js?id=AW-16929805337';
+      g.async=true; g.src='https://www.googletagmanager.com/gtag/js?id=G-9Y5F9Q5H4E';
       document.head.appendChild(g);
       var k=document.createElement('script');
       k.async=true; k.src='https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=Yjj7RU';
@@ -245,6 +245,7 @@ def head(title, description, canonical, img_prefix, css_href, preload, extra_ld=
     window.dataLayer = window.dataLayer || [];
     function gtag(){{dataLayer.push(arguments);}}
     gtag('js', new Date());
+    gtag('config', 'G-9Y5F9Q5H4E');
     gtag('config', 'AW-16929805337', {{allow_enhanced_conversions: true}});
   </script>
   <script>!function(){{if(!window.klaviyo){{window._klOnsite=window._klOnsite||[];try{{window.klaviyo=new Proxy({{}},{{get:function(n,i){{return"push"===i?function(){{var n;(n=window._klOnsite).push.apply(n,arguments)}}:function(){{for(var n=arguments.length,o=new Array(n),w=0;w<n;w++)o[w]=arguments[w];var t="function"==typeof o[o.length-1]?o.pop():void 0,e=new Promise((function(n){{window._klOnsite.push([i].concat(o,[function(i){{t&&t(i),n(i)}}]))}}));return e}}}}}})}}catch(n){{window.klaviyo=window.klaviyo||[],window.klaviyo.push=function(){{var n;(n=window._klOnsite).push.apply(n,arguments)}}}}}}}}();</script>

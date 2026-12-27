@@ -252,19 +252,36 @@
   function num(p) { if (typeof p === "number") return p; return parseFloat(String(p || "").replace(/[^0-9.]/g, "")) || 0; }
   function read() { try { var r = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
   function write(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
-  function track(name, params) { try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {} }
+  function track(name, params) {
+    try {
+      if (typeof window.gtag !== "function") return;
+      var payload = {};
+      if (params) for (var k in params) payload[k] = params[k];
+      if (!payload.send_to) payload.send_to = window.BANNA_GA4_ID || "G-9Y5F9Q5H4E";
+      window.gtag("event", name, payload);
+    } catch (e) {}
+  }
 
   /* Conversion on the confirmation screen. Fired once per order id (the screen
      survives reloads, and a double count would inflate Ads reporting). */
-  function trackConfirmed(order, total, items) {
+  function trackConfirmed(order, total, items, preview) {
     try {
       var seen = "banna_conv_" + (order || "");
       if (!order || localStorage.getItem(seen) === "1") return;
       localStorage.setItem(seen, "1");
       track("order_confirmed", { transaction_id: order, currency: "USD", value: total, items: items || [] });
-      var label = window.BANNA_ADS_CONVERSION || "";
-      if (label && typeof window.gtag === "function") {
-        window.gtag("event", "conversion", { send_to: label, transaction_id: order, currency: "USD", value: total });
+      if (preview) return;
+      /* Purchase conversions stopped in Oct 2026 because this label was left
+         blank after Clover click tracking was turned off. Prefer trackPurchase
+         (enhanced conversions + order value); fall back to the config send_to. */
+      if (typeof window.trackPurchase === "function") {
+        window.trackPurchase({ orderNumber: order, total: total });
+      } else {
+        var label = window.BANNA_ADS_CONVERSION || "AW-16929805337/LSGDCISaj-ocEJmo4Yg_";
+        if (label && typeof window.gtag === "function") {
+          window.gtag("event", "conversion", { send_to: label, transaction_id: order, currency: "USD", value: total });
+        }
+        track("purchase", { transaction_id: order, currency: "USD", value: total, items: items || [] });
       }
     } catch (e) {}
   }
@@ -568,7 +585,7 @@
           });
         }
         self.cart = []; self.step = "done"; self.orderId = null; self.eta = null; self.commit(true);
-        trackConfirmed(self.order && self.order.id, self.order && self.order.total, []);
+        trackConfirmed(self.order && self.order.id, self.order && self.order.total, [], true);
       };
       var go = this.root.querySelector("[data-go]");
       if (go) go.onclick = function () {
