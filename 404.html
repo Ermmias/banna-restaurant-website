@@ -7,6 +7,28 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/img/banna-favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600..800&family=Archivo:wght@400..900&display=swap" rel="stylesheet">
+  <script>
+  (function(){
+    var fired=false;
+    function load(){
+      if(fired)return; fired=true;
+      var g=document.createElement('script');
+      g.async=true; g.src='https://www.googletagmanager.com/gtag/js?id=G-9Y5F9Q5H4E';
+      document.head.appendChild(g);
+    }
+    ['pointerdown','keydown','touchstart','scroll'].forEach(function(e){
+      window.addEventListener(e, load, {once:true, passive:true});
+    });
+    if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:3500});}else{setTimeout(load,3500);}
+  })();
+  </script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-9Y5F9Q5H4E');
+    gtag('config', 'AW-16929805337', {allow_enhanced_conversions: true});
+  </script>
 </head>
 <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FAF7F3;color:#241C16;font-family:'Archivo',system-ui,sans-serif;padding:24px">
   <main style="max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px">
@@ -19,6 +41,7 @@
     </div>
   </main>
 <banna-cart></banna-cart>
+<script src="./banna-config.js" defer></script>
 <script src="./banna-cart.js" defer></script>
 <script src="./banna.js" defer></script>
 <script src="./banna-addons.js" defer></script>

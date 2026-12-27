@@ -286,6 +286,7 @@ def scripts(js_prefix, banna_prefix):
     return f'''
 <script id="i18n" type="application/json">{I18N}</script>
 <script src="/klaviyo-gift.js" defer></script>
+<script src="{banna_prefix}banna-config.js" defer></script>
 <script src="{banna_prefix}banna.js" defer></script>
 <script src="{js_prefix}blog.js" defer></script>
 </body>

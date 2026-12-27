@@ -420,32 +420,6 @@
     else start();
   })();
 
-  /* ---------- Google Ads: outbound order-click conversions ----------
-     Checkout happens on Clover, a domain we don't control, so the real
-     Purchase event can't fire here. We count the click through to the
-     ordering page instead. Uber Eats / DoorDash are tracked automatically
-     by Google Ads, so they're left alone. */
-  (function () {
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || !/cloveronline\.com/.test(a.href)) return;
-      /* Disabled: this label is now the real Purchase conversion (trackPurchase).
-         Firing it on a click would count $1 fake purchases. */
-      return;
-      if (typeof gtag !== 'function') return;
-      var card = a.closest('[data-dish]');
-      var dish = '';
-      try { dish = card ? JSON.parse(card.getAttribute('data-dish')).n : ''; } catch (err) {}
-      gtag('event', 'conversion', {
-        send_to: 'AW-16929805337/LSGDCISaj-ocEJmo4Yg_',
-        value: 1.0,
-        currency: 'USD',
-        transaction_id: '',
-        items: dish ? [{ item_name: dish }] : undefined
-      });
-    }, true);
-  })();
-
   /* ---------- True purchase matching: log click + gclid for offline conversion import ----------
      Logs {gclid, dish, uid, timestamp} to a Google Sheet via Apps Script web app,
      so a later Clover order can be matched to this click and uploaded to Google Ads
@@ -499,8 +473,10 @@
   window.BANNA_ADS = window.BANNA_ADS || {
     id: 'AW-16929805337',
     directionsLabel: adsLabel(window.BANNA_ADS_DIRECTIONS, 'iUeVCMa7uawaEJmo4Yg_'),
-    callLabel: adsLabel(window.BANNA_ADS_CALL, ''),
-    cloverLabel: 'LSGDCISaj-ocEJmo4Yg_',
+    callLabel: adsLabel(window.BANNA_ADS_CALL, 'eTl9CI2BqNYdEJmo4Yg_'),
+    cloverLabel: adsLabel(window.BANNA_ADS_CLOVER, 'zDHvCJPy1eocEJmo4Yg_'),
+    uberEatsLabel: adsLabel(window.BANNA_ADS_UBEREATS, '0a6wCIeaj-ocEJmo4Yg_'),
+    doordashLabel: adsLabel(window.BANNA_ADS_DOORDASH, 'p9EoCL6RmeocEJmo4Yg_'),
     internalLabel: adsLabel(window.BANNA_ADS_CONVERSION, 'LSGDCISaj-ocEJmo4Yg_')
   };
   window.bannaConversion = function (label, params) {
@@ -541,6 +517,18 @@
     return true;
   };
   (function () {
+    function outboundOrder(href) {
+      if (/cloveronline\.com/i.test(href)) {
+        return { key: 'clover', name: 'Clover', label: window.BANNA_ADS.cloverLabel };
+      }
+      if (/ubereats\.com/i.test(href)) {
+        return { key: 'uber_eats', name: 'Uber Eats', label: window.BANNA_ADS.uberEatsLabel };
+      }
+      if (/doordash\.com/i.test(href)) {
+        return { key: 'doordash', name: 'DoorDash', label: window.BANNA_ADS.doordashLabel };
+      }
+      return null;
+    }
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a) return;
@@ -565,6 +553,20 @@
           }
         } catch (err) {}
         if (window.BANNA_ADS.callLabel) window.bannaConversion(window.BANNA_ADS.callLabel);
+      }
+      var order = outboundOrder(a.href || '');
+      if (order) {
+        if (order.label) window.bannaConversion(order.label);
+        try {
+          if (typeof gtag === 'function') {
+            gtag('event', 'begin_checkout', {
+              affiliation: order.name,
+              order_platform: order.key,
+              link_url: a.href,
+              send_to: window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E'
+            });
+          }
+        } catch (err) {}
       }
     }, true);
   })();
