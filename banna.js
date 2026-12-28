@@ -497,42 +497,79 @@
     }, true);
   })();
 
-  /* Sticky mobile Call / Order / Directions bar. Hidden while the cart bar
-     is open so the two never stack on top of each other. */
+  /* Sticky mobile Order / Call / Directions bar. Hidden while the cart
+     drawer or cart bar is showing so the two never stack. */
   (function () {
     if (document.getElementById('banna-mobile-cta')) return;
     var maps = 'https://www.google.com/maps/dir/?api=1&destination=Banna+Restaurant+%26+Bar%2C+9560+Skillman+St+%23120%2C+Dallas%2C+TX+75243';
+    var ico = function (d) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+    };
     var style = document.createElement('style');
+    style.id = 'banna-mobile-cta-style';
     style.textContent = [
       '.banna-mobile-cta{display:none}',
-      '@media (max-width:640px){',
-      '.banna-mobile-cta{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;z-index:140;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#1B1512;box-shadow:0 -8px 24px rgba(27,21,18,.28)}',
-      '.banna-mobile-cta a{flex:1 1 0!important;display:inline-flex!important;align-items:center;justify-content:center;min-height:46px;margin:0!important;padding:0 8px!important;border-radius:100px;font:800 13.5px Archivo,system-ui,sans-serif;text-decoration:none}',
-      '.banna-mobile-cta .cta-call,.banna-mobile-cta .cta-dir{background:transparent;color:#F6EBD9;border:1px solid rgba(246,235,217,.28)}',
-      '.banna-mobile-cta .cta-order{background:#C7452B;color:#fff;border:1px solid #A93720}',
-      'body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}',
-      '[data-screen-label="footer"]{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}',
+      '@media (max-width:768px){',
+      'html.banna-has-mobile-cta body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}',
+      'html.banna-has-mobile-cta [data-screen-label="footer"]{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}',
+      '#banna-mobile-cta{display:flex!important;position:fixed!important;left:0;right:0;bottom:0;z-index:140;align-items:center;justify-content:stretch;gap:8px;box-sizing:border-box;min-height:64px;height:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(27,21,18,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:0;border-top:1px solid rgba(253,249,244,.14);box-shadow:0 -12px 28px rgba(27,21,18,.32);font-family:Archivo,system-ui,sans-serif}',
+      '#banna-mobile-cta[hidden],#banna-mobile-cta.is-cart-busy{display:none!important}',
+      '#banna-mobile-cta a{order:0!important;flex:1 1 0!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:46px!important;height:46px;margin:0!important;padding:0 8px!important;border-radius:999px;font:700 13px Archivo,system-ui,sans-serif!important;letter-spacing:.01em;text-decoration:none;white-space:nowrap}',
+      '#banna-mobile-cta .cta-order{flex:1.2 1 0!important;background:#C7452B;color:#fff;border:1px solid #A93720;box-shadow:0 6px 14px -8px rgba(199,69,43,.9)}',
+      '#banna-mobile-cta .cta-call,#banna-mobile-cta .cta-dir{background:rgba(253,249,244,.06);color:#FDF9F4;border:1px solid rgba(253,249,244,.22)}',
+      '#banna-mobile-cta a:focus-visible{outline:2px solid #E8B26A;outline-offset:2px}',
       '.hero-late-note{display:block}',
-      '}'
+      '}',
+      '@media (min-width:769px){.banna-mobile-cta{display:none!important}html.banna-has-mobile-cta body{padding-bottom:0}}'
     ].join('');
     document.head.appendChild(style);
+
     var bar = document.createElement('div');
     bar.id = 'banna-mobile-cta';
     bar.className = 'banna-mobile-cta';
     bar.setAttribute('role', 'navigation');
-    bar.setAttribute('aria-label', 'Call, order, or get directions');
+    bar.setAttribute('aria-label', 'Order, call, or get directions');
     bar.innerHTML =
-      '<a class="cta-call" href="tel:+12147580752">Call</a>' +
-      '<a class="cta-order" href="/menu/#order">Order</a>' +
-      '<a class="cta-dir" href="' + maps + '" target="_blank" rel="noopener">Directions</a>';
+      '<a class="cta-order" href="/menu/#order">' + ico('<path d="M6 7h15l-1.4 8.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.7L5.2 4H3"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/>') + '<span>Order</span></a>' +
+      '<a class="cta-call" href="tel:+12147580752">' + ico('<path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .9-.7 1.7-1.6 1.8C10.8 19.6 4.4 13.2 3.4 5.4c.1-.9.9-1.6 1.8-1.6Z"/>') + '<span>Call</span></a>' +
+      '<a class="cta-dir" href="' + maps + '" target="_blank" rel="noopener">' + ico('<path d="M12 21s6.5-5.2 6.5-10.1A6.5 6.5 0 0 0 5.5 10.9C5.5 15.8 12 21 12 21Z"/><circle cx="12" cy="10.8" r="2.1"/>') + '<span>Directions</span></a>';
     document.body.appendChild(bar);
-    function sync() {
-      var count = 0;
-      try { count = window.BannaCart && window.BannaCart.count ? window.BannaCart.count() : 0; } catch (e) {}
-      bar.style.display = count ? 'none' : '';
+
+    var orderLink = bar.querySelector('.cta-order');
+    orderLink.addEventListener('click', function (e) {
+      var path = (location.pathname || '/').replace(/\/index\.html$/i, '/');
+      if (!/\/menu\/?$/.test(path) && path !== '/menu') return;
+      var target = document.getElementById('order') || document.getElementById('menu');
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      try { history.replaceState(null, '', '#order'); } catch (err) {}
+    });
+
+    function cartUiActive() {
+      try {
+        if (window.BannaCart && window.BannaCart.count && window.BannaCart.count() > 0) return true;
+      } catch (e) {}
+      var host = document.querySelector('banna-cart');
+      if (!host || !host.shadowRoot) return false;
+      return !!(host.shadowRoot.querySelector('.sheet') || host.shadowRoot.querySelector('.bar'));
     }
+
+    function sync() {
+      var mobile = matchMedia('(max-width:768px)').matches;
+      var busy = cartUiActive();
+      var show = mobile && !busy;
+      bar.classList.toggle('is-cart-busy', busy);
+      if (busy) bar.setAttribute('hidden', '');
+      else bar.removeAttribute('hidden');
+      document.documentElement.classList.toggle('banna-has-mobile-cta', show);
+    }
+
     sync();
-    setInterval(sync, 800);
+    setInterval(sync, 400);
+    window.addEventListener('resize', sync);
+    document.addEventListener('click', function () { setTimeout(sync, 0); }, true);
+    window.addEventListener('storage', sync);
   })();
 
   /* ---------- nav dropdown ----------
