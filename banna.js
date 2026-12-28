@@ -571,6 +571,135 @@
     }, true);
   })();
 
+  /* ---------- GA4 engagement: CTA clicks, menu use, scroll depth ----------
+     These events are additive. Existing Ads conversions and GA4 key events
+     (get_directions, click_to_call, begin_checkout, purchase) stay unchanged. */
+  (function () {
+    function ga4(name, params) {
+      try {
+        if (typeof gtag !== 'function') return;
+        var payload = {};
+        if (params) for (var k in params) payload[k] = params[k];
+        if (!payload.send_to) payload.send_to = window.BANNA_GA4_ID || 'G-9Y5F9Q5H4E';
+        gtag('event', name, payload);
+      } catch (err) {}
+    }
+    function pagePath() {
+      return (location.pathname || '/').replace(/\/index\.html$/, '/') || '/';
+    }
+    function cleanLabel(el) {
+      var raw = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '');
+      return raw.replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
+    function sectionOf(el) {
+      if (el.closest('#banna-mobile-cta')) return 'mobile_bar';
+      if (el.closest('nav')) return 'header';
+      if (el.closest('footer, .site-footer, [data-screen-label="footer"]')) return 'footer';
+      if (el.closest('#home, [data-screen-label="hero"], .hero-cta-top, .hero-cta-bottom')) return 'hero';
+      if (el.closest('#catering, [data-screen-label="catering"]')) return 'catering';
+      if (el.closest('#menu, [data-screen-label="favorites-teaser"], [data-screen-label="menu"]')) return 'menu';
+      if (el.closest('#order, [data-screen-label="order"]')) return 'order';
+      var labeled = el.closest('[data-screen-label]');
+      if (labeled) return labeled.getAttribute('data-screen-label') || 'page';
+      return 'page';
+    }
+    function isMenuPath() {
+      return /^\/(menu|vegan)\/?$/.test(pagePath());
+    }
+    function dishName(card) {
+      if (!card) return '';
+      try {
+        var d = JSON.parse(card.getAttribute('data-dish') || '{}');
+        if (d && d.n) return d.n;
+      } catch (err) {}
+      var heading = card.querySelector('h3, h2, span');
+      return heading ? String(heading.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      if (isMenuPath()) {
+        var filter = t.closest('.dish-filters button[data-cat]');
+        if (filter) {
+          ga4('menu_interaction', {
+            menu_category: filter.getAttribute('data-cat') || '',
+            item_name: '',
+            interaction: 'filter',
+            page_path: pagePath()
+          });
+          return;
+        }
+        var addBtn = t.closest('[data-add]');
+        var card = t.closest('[data-dish], .dish-card, .drink-grid article');
+        if (addBtn || (card && !t.closest('a[href*="cloveronline.com"]'))) {
+          ga4('menu_interaction', {
+            menu_category: card ? (card.getAttribute('data-cat') || (card.closest('.drink-grid') ? 'drinks' : '')) : '',
+            item_name: dishName(card),
+            interaction: addBtn ? 'add_to_cart' : 'dish_click',
+            page_path: pagePath()
+          });
+          if (addBtn) return;
+        }
+      }
+
+      var node = t.closest('a, button, summary');
+      if (!node) return;
+      if (node.closest('.dish-filters') || node.hasAttribute('data-add')) return;
+      var inTrackedChrome = node.closest('#banna-mobile-cta, nav, footer, .site-footer, [data-screen-label="footer"], #home, [data-screen-label="hero"], #order, [data-screen-label="order"], #catering, [data-screen-label="catering"]');
+      var looksLikeCta = node.matches('button, .dir-btn, [data-om-label="Link"]') ||
+        /order|direction|call|menu|catering|reserve|book/i.test(cleanLabel(node));
+      if (!inTrackedChrome && !looksLikeCta) return;
+      ga4('cta_click', {
+        button_label: cleanLabel(node),
+        section: sectionOf(node),
+        link_url: node.href || node.getAttribute('href') || '',
+        page_path: pagePath()
+      });
+    }, true);
+
+    (function () {
+      var marks = [25, 50, 75, 90];
+      var seen = {};
+      function percent() {
+        var doc = document.documentElement;
+        var body = document.body;
+        var scrollTop = window.pageYOffset || doc.scrollTop || 0;
+        var height = Math.max(body.scrollHeight, doc.scrollHeight, body.offsetHeight, doc.offsetHeight) - window.innerHeight;
+        if (height <= 0) return 100;
+        return Math.min(100, (scrollTop / height) * 100);
+      }
+      function check() {
+        var p = percent();
+        for (var i = 0; i < marks.length; i++) {
+          var m = marks[i];
+          if (!seen[m] && p >= m) {
+            seen[m] = true;
+            ga4('scroll_depth', { percent_scrolled: m, page_path: pagePath() });
+          }
+        }
+      }
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check, { passive: true });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+      else check();
+    })();
+  })();
+
+  /* Microsoft Clarity: inject only when banna-config.js has a project ID. */
+  (function () {
+    var id = String(window.BANNA_CLARITY_ID || '').trim();
+    if (!id || window.clarity) return;
+    try {
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, 'clarity', 'script', id);
+    } catch (err) {}
+  })();
+
   /* Sticky mobile Order / Call / Directions bar. Hidden while the cart
      drawer or cart bar is showing so the two never stack. */
   (function () {

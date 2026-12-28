@@ -60,9 +60,12 @@ with JPEG fallback.
 
 ## Google Ads conversions
 
-The GA4 tag (`G-9Y5F9Q5H4E`) and base Ads tag (`AW-16929805337`) load from the
-`<head>` of every content page, including blog posts and `404.html`. Conversion
-labels live in `banna-config.js` and are read by `banna.js`.
+The GA4 tag (`G-9Y5F9Q5H4E`) and base Ads tag (`AW-16929805337`) load immediately
+from an async script in the `<head>` of every content page, including blog posts
+and `404.html`. Conversion labels live in `banna-config.js` and are read by `banna.js`.
+GA4 also records `cta_click`, `menu_interaction`, and `scroll_depth` so visits,
+clicks, and drop-off points are visible without changing the Ads conversions below.
+Microsoft Clarity stays off until `BANNA_CLARITY_ID` in `banna-config.js` is filled in.
 
 | Action | Where it fires | Google Ads send_to | GA4 event |
 | --- | --- | --- | --- |

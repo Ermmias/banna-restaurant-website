@@ -27,14 +27,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600..800&amp;family=Archivo:wght@400..900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../blog.css">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Y5F9Q5H4E"></script>
   <script>
+  /* Klaviyo still waits for first interaction (or 3.5s idle) so it never blocks first paint */
   (function(){
     var fired=false;
     function load(){
       if(fired)return; fired=true;
-      var g=document.createElement('script');
-      g.async=true; g.src='https://www.googletagmanager.com/gtag/js?id=G-9Y5F9Q5H4E';
-      document.head.appendChild(g);
       var k=document.createElement('script');
       k.async=true; k.src='https://static.klaviyo.com/onsite/js/klaviyo.js?company_id=Yjj7RU';
       document.head.appendChild(k);

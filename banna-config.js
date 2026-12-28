@@ -15,7 +15,10 @@
      Profile action and does not use this label.
 
    BANNA_ADS_CLOVER / BANNA_ADS_UBEREATS / BANNA_ADS_DOORDASH: outbound
-     online-ordering click send_to values. Real card checkout happens off-site. */
+     online-ordering click send_to values. Real card checkout happens off-site.
+
+   BANNA_CLARITY_ID: Microsoft Clarity project ID. Leave blank until the ID is
+     available. banna.js injects the Clarity tag only when this is non-empty. */
 window.BANNA_GAS_URL = "GAS_WEBAPP_URL_PLACEHOLDER";
 window.BANNA_ADS_CONVERSION = "AW-16929805337/LSGDCISaj-ocEJmo4Yg_";
 window.BANNA_ADS_DIRECTIONS = "AW-16929805337/iUeVCMa7uawaEJmo4Yg_";
@@ -24,3 +27,4 @@ window.BANNA_ADS_CLOVER = "AW-16929805337/zDHvCJPy1eocEJmo4Yg_";
 window.BANNA_ADS_UBEREATS = "AW-16929805337/0a6wCIeaj-ocEJmo4Yg_";
 window.BANNA_ADS_DOORDASH = "AW-16929805337/p9EoCL6RmeocEJmo4Yg_";
 window.BANNA_GA4_ID = "G-9Y5F9Q5H4E";
+window.BANNA_CLARITY_ID = "";
