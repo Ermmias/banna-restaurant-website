@@ -2,6 +2,86 @@
    Public API:  window.BannaCart.add({name, price, img})  |  .open()  |  .count()
    State persists in localStorage so the cart follows the guest across pages. */
 (function () {
+  /* Live Clover prices: one /prices request per page, shared with banna.js.
+     Static SIDES / FALLBACK_DRINKS stay in place if the Worker is unreachable. */
+  if (!window.BannaPrices) {
+    window.BannaPrices = (function () {
+      var ALIASES = {
+        "injera (regular)": "Injera",
+        "injera (teff)": "Teff Injera",
+        "gomen": "Gomen - Side Order",
+        "salad": "Salad - Side Order",
+        "rice": "Rice - Side Order",
+        "defen misir": "Defen Misir - Side Order",
+        "atter": "Atter - Side Order",
+        "cabbage": "Cabbage - Side Order",
+        "fosolia": "Fosolia - Side Order",
+        "traditional coffee": "Coffee",
+        "traditional tea": "Tea",
+        "traditional eritrean/ethiopian coffee": "Coffee",
+        "traditional eritrean/ethiopian tea": "Tea",
+        "classic cappuccino": "Cappuccino",
+        "cafe latte": "Creamy Café Latte",
+        "café latte": "Creamy Café Latte",
+        "korent herbal tea": "Tea Korent",
+        "shakiato": "Shakiato (Espresso & Spiced Tea Fusion)",
+        "coke": "Coke (Glass Bottle)",
+        "topo chico": "Topo Chico - Glass Bottle",
+        "topo chico (glass bottle)": "Topo Chico - Glass Bottle",
+        "sparkling mineral water (large)": "Sparkling Water - Big Bottle",
+        "sparkling mineral water (small)": "Sparkling Water -  Small Bottle",
+        "macaroni pasta": "Macaroni Sauces"
+      };
+      function norm(s) { return String(s || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+      function format(n) {
+        var v = typeof n === "number" ? n : parseFloat(String(n || "").replace(/[^0-9.]/g, ""));
+        return isFinite(v) && v > 0 ? "$" + v.toFixed(2) : "";
+      }
+      var promise = null, catalog = null, index = null;
+      function buildIndex(items) {
+        var idx = {};
+        Object.keys(items || {}).forEach(function (k) { idx[norm(k)] = { name: k, price: items[k] }; });
+        return idx;
+      }
+      function lookup(name) {
+        if (!catalog || name == null || name === "") return null;
+        if (catalog[name] != null) return Number(catalog[name]);
+        var hit = index && index[norm(name)];
+        if (hit) return Number(hit.price);
+        var mapped = ALIASES[norm(name)];
+        if (!mapped) return null;
+        if (catalog[mapped] != null) return Number(catalog[mapped]);
+        hit = index && index[norm(mapped)];
+        return hit ? Number(hit.price) : null;
+      }
+      function resolveName(name) {
+        if (!name) return "";
+        if (catalog && catalog[name] != null) return name;
+        var hit = index && index[norm(name)];
+        if (hit) return hit.name;
+        return ALIASES[norm(name)] || name;
+      }
+      function load() {
+        if (promise) return promise;
+        var api = String(window.BANNA_ORDER_API || "https://banna-order.ermmiastec.workers.dev").replace(/\/$/, "");
+        promise = fetch(api + "/prices", { credentials: "omit" })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) {
+            var items = d && d.items;
+            if (!items || typeof items !== "object") throw new Error("empty prices");
+            catalog = items;
+            index = buildIndex(items);
+            window.BannaPrices.catalog = catalog;
+            try { document.dispatchEvent(new CustomEvent("banna-prices", { detail: catalog })); } catch (e) {}
+            return catalog;
+          })
+          .catch(function () { catalog = null; return null; });
+        return promise;
+      }
+      return { load: load, lookup: lookup, resolveName: resolveName, format: format, norm: norm, catalog: null };
+    })();
+  }
+
   var KEY = "banna-cart-v1", ACK = "banna-pickup-ack-v1";
   var TAX = 0.0825;
   var INK = "#1B1512", CREAM = "#FAF7F3", PANEL = "#F2EBE1", RED = "#C7452B", RED_D = "#A93720", GOLD = "#9C6B15", BROWN = "#3E2A15", SAND = "#F6EBD9";
@@ -61,38 +141,39 @@
   /* Confirmed against the Clover Beverages category by Ermmias, Sep 2026.
      Grouped hot drinks first, then water and sodas, then juice. */
   var FALLBACK_DRINKS = [
-    { name: "Traditional Eritrean/Ethiopian Tea", price: 2.49 },
-    { name: "Traditional Eritrean/Ethiopian Coffee", price: 3.99 },
-    { name: "Classic Cappuccino", price: 3.99 },
-    { name: "Creamy Caf\u00e9 Latte", price: 4.99 },
-    { name: "Espresso Macchiato", price: 3.99 },
-    { name: "Shakiato (Espresso & Spiced Tea Fusion)", price: 4.99 },
-    { name: "Double Shot Espresso", price: 5.49 },
-    { name: "Fresh Ginger Tea", price: 4.99 },
-    { name: "Korent Herbal Tea", price: 4.99 },
-    { name: "Sparkling Mineral Water (Large)", price: 3.99 },
-    { name: "Sparkling Mineral Water (Small)", price: 2.99 },
-    { name: "Topo Chico (Glass Bottle)", price: 3.99 },
-    { name: "Coke (Glass Bottle)", price: 3.50 },
-    { name: "Coke (Can)", price: 1.99 },
-    { name: "Sprite (Can)", price: 1.99 },
-    { name: "Apple Juice", price: 1.99 }
+    { name: "Traditional Eritrean/Ethiopian Tea", cloverName: "Tea", price: 2.49 },
+    { name: "Traditional Eritrean/Ethiopian Coffee", cloverName: "Coffee", price: 3.99 },
+    { name: "Classic Cappuccino", cloverName: "Cappuccino", price: 3.99 },
+    { name: "Creamy Caf\u00e9 Latte", cloverName: "Creamy Café Latte", price: 4.99 },
+    { name: "Espresso Macchiato", cloverName: "Espresso Macchiato", price: 3.99 },
+    { name: "Shakiato (Espresso & Spiced Tea Fusion)", cloverName: "Shakiato (Espresso & Spiced Tea Fusion)", price: 4.99 },
+    { name: "Double Shot Espresso", cloverName: "Double Shot Espresso", price: 5.49 },
+    { name: "Fresh Ginger Tea", cloverName: "Fresh Ginger Tea", price: 4.99 },
+    { name: "Korent Herbal Tea", cloverName: "Tea Korent", price: 4.99 },
+    { name: "Sparkling Mineral Water (Large)", cloverName: "Sparkling Water - Big Bottle", price: 3.99 },
+    { name: "Sparkling Mineral Water (Small)", cloverName: "Sparkling Water -  Small Bottle", price: 2.99 },
+    { name: "Topo Chico (Glass Bottle)", cloverName: "Topo Chico - Glass Bottle", price: 3.99 },
+    { name: "Coke (Glass Bottle)", cloverName: "Coke (Glass Bottle)", price: 3.50 },
+    { name: "Coke (Can)", cloverName: "Coke (Can)", price: 1.99 },
+    { name: "Sprite (Can)", cloverName: "Sprite (Can)", price: 1.99 },
+    { name: "Apple Juice", cloverName: "Apple Juice", price: 1.99 }
   ];
-  /* Extra sides, confirmed against the Clover menu by Ermmias, Sep 2026. */
+  /* Extra sides, confirmed against the Clover menu by Ermmias, Sep 2026.
+     Display names stay short; cloverName is what checkout sends to Clover. */
   var SIDES = [
-    { name: "Injera (Regular)", price: 1.99, img: "side-injera.jpg" },
-    { name: "Injera (Teff)", price: 2.49, img: "side-injera-teff.jpg" },
-    { name: "Bread", price: 1.39, img: "side-bread.jpg" },
-    { name: "Egg", price: 0.79, img: "side-egg.jpg" },
-    { name: "Gomen", price: 4.99, img: "side-gomen.jpg" },
-    { name: "Shiro", price: 4.99, img: "side-shiro.jpg" },
-    { name: "Salad", price: 4.99, img: "side-salad.jpg" },
-    { name: "Rice", price: 4.99, img: "side-rice.jpg" },
-    { name: "Defen Misir", price: 4.99, img: "side-defen-misir.jpg" },
-    { name: "Atter", price: 4.99, img: "side-atter.jpg" },
-    { name: "Cabbage", price: 4.99, img: "side-cabbage.jpg" },
-    { name: "Misir Wot", price: 6.99, img: "miser.jpg" },
-    { name: "Fosolia", price: 9.99, img: "side-fosolia.jpg" }
+    { name: "Injera (Regular)", cloverName: "Injera", price: 1.00, img: "side-injera.jpg" },
+    { name: "Injera (Teff)", cloverName: "Teff Injera", price: 1.49, img: "side-injera-teff.jpg" },
+    { name: "Bread", cloverName: "Bread", price: 1.00, img: "side-bread.jpg" },
+    { name: "Egg", cloverName: "Egg", price: 0.79, img: "side-egg.jpg" },
+    { name: "Gomen", cloverName: "Gomen - Side Order", price: 4.99, img: "side-gomen.jpg" },
+    { name: "Shiro", cloverName: "Shiro - Side Order", price: 4.99, img: "side-shiro.jpg" },
+    { name: "Salad", cloverName: "Salad - Side Order", price: 4.99, img: "side-salad.jpg" },
+    { name: "Rice", cloverName: "Rice - Side Order", price: 4.99, img: "side-rice.jpg" },
+    { name: "Defen Misir", cloverName: "Defen Misir - Side Order", price: 4.99, img: "side-defen-misir.jpg" },
+    { name: "Atter", cloverName: "Atter - Side Order", price: 4.99, img: "side-atter.jpg" },
+    { name: "Cabbage", cloverName: "Cabbage - Side Order", price: 4.99, img: "side-cabbage.jpg" },
+    { name: "Misir Wot", cloverName: "Misir Wot - Side Order", price: 6.99, img: "miser.jpg" },
+    { name: "Fosolia", cloverName: "Fosolia - Side Order", price: 9.99, img: "side-fosolia.jpg" }
   ];
 
   /* Photo for cart lines added from the cart's own drink/side chips, which carry
@@ -127,8 +208,57 @@
     [/rice/i, "chicken-rice.jpg"]
   ];
   function thumbFor(name) {
-    for (var i = 0; i < THUMBS.length; i++) if (THUMBS[i][0].test(name || "")) return THUMBS[i][1];
+    var n = String(name || "").replace(/\s+-\s+side order$/i, "");
+    for (var i = 0; i < THUMBS.length; i++) if (THUMBS[i][0].test(n)) return THUMBS[i][1];
     return "";
+  }
+
+  function cloverKey(item) {
+    if (!item) return "";
+    if (item.cloverName) return item.cloverName;
+    var name = item.name || "";
+    var n = window.BannaPrices ? window.BannaPrices.norm(name) : String(name).toLowerCase();
+    /* Plates and sides share a few short names. Price tells them apart on
+       carts saved before Clover names were stored. */
+    if (n === "shiro" && item.price > 0 && item.price < 10) return "Shiro - Side Order";
+    if (n === "misir wot" && item.price > 0 && item.price < 10) return "Misir Wot - Side Order";
+    if (n === "kitcha fitfit") return item.price > 0 && item.price < 20 ? "Kitcha Fifit" : "Kitcha Fitfit Meat";
+    return window.BannaPrices ? window.BannaPrices.resolveName(name) : name;
+  }
+  function checkoutName(line) {
+    return (line && (line.cloverName || line.name)) || "";
+  }
+  function lineLabel(line) {
+    return (line && (line.label || line.name)) || "";
+  }
+  function applyLiveCatalog(catalog) {
+    if (!catalog || !window.BannaPrices) return;
+    function repriceList(list) {
+      (list || []).forEach(function (item) {
+        var p = window.BannaPrices.lookup(item.cloverName || item.name);
+        if (p != null) item.price = p;
+      });
+    }
+    repriceList(SIDES);
+    repriceList(FALLBACK_DRINKS);
+    if (DRINKS !== FALLBACK_DRINKS) repriceList(DRINKS);
+    var cart = read(), changed = false;
+    cart.forEach(function (l) {
+      var key = cloverKey(l);
+      var p = window.BannaPrices.lookup(key);
+      if (key && l.name !== key) {
+        if (!l.label) l.label = l.name;
+        l.name = key;
+        l.cloverName = key;
+        changed = true;
+      }
+      if (p != null && Number(l.price) !== Number(p)) {
+        l.price = p;
+        changed = true;
+      }
+    });
+    if (changed) write(cart);
+    instances.forEach(function (el) { el.cart = read(); el.render(); });
   }
 
   var DRINKS = FALLBACK_DRINKS, DRINKS_LIVE = false, DRINKS_STATE = MENU_API ? "loading" : "fallback";
@@ -347,7 +477,7 @@
           ? '<span class="dskel"></span><span class="dskel"></span><span class="dskel"></span>'
           : list.map(function (d) {
               var src = d.img || thumbFor(d.name);
-              return '<button type="button" class="dtile" data-addon="' + esc(d.name) + '" data-kind="' + tab + '" aria-label="Add ' + esc(d.name) + ', ' + money(d.price) + '">' +
+              return '<button type="button" class="dtile" data-addon="' + esc(d.name) + '" data-clover="' + esc(d.cloverName || d.name) + '" data-kind="' + tab + '" aria-label="Add ' + esc(d.name) + ', ' + money(d.price) + '">' +
                 '<span class="dimg">' + (src ? '<img src="' + imgBase() + esc(src) + '" alt="" loading="lazy">' : '') +
                 '<span class="dplus" aria-hidden="true">+</span></span>' +
                 '<span class="dn">' + esc(d.name) + '</span>' +
@@ -372,11 +502,17 @@
       this.place(item);
     }
     place(item) {
-      var name = item.name, price = num(item.price);
+      var label = item.label || item.name;
+      var name = item.cloverName || cloverKey({ name: item.name, price: num(item.price), cloverName: item.cloverName });
+      var price = num(item.price);
+      if (window.BannaPrices) {
+        var live = window.BannaPrices.lookup(name);
+        if (live != null) price = live;
+      }
       var found = null;
       for (var i = 0; i < this.cart.length; i++) if (this.cart[i].name === name) found = this.cart[i];
       if (found) found.qty += 1;
-      else this.cart.push({ name: name, price: price, img: item.img || thumbFor(name), qty: 1, drink: !!item.drink });
+      else this.cart.push({ name: name, cloverName: name, label: label, price: price, img: item.img || thumbFor(label) || thumbFor(name), qty: 1, drink: !!item.drink });
       this.step = "cart";
       track("add_to_cart", { currency: "USD", value: price, items: [{ item_name: name, price: price, quantity: 1 }] });
       this.commit(true);
@@ -398,10 +534,10 @@
     lines() {
       var self = this;
       return this.cart.map(function (l) {
-        var lsrc = l.img || thumbFor(l.name);
+        var lsrc = l.img || thumbFor(lineLabel(l)) || thumbFor(l.name);
         return '<div class="line">' +
           (lsrc ? '<img src="' + imgBase() + esc(lsrc) + '" alt="" width="68" height="68" loading="lazy">' : '<div class="noimg"></div>') +
-          '<div class="lmeta"><span class="lname">' + esc(l.name) + '</span>' +
+          '<div class="lmeta"><span class="lname">' + esc(lineLabel(l)) + '</span>' +
           '<span class="leach">' + (l.price > 0 ? money(l.price) + ' each' : 'Priced at pickup') + '</span>' +
           '<div class="lbot"><div class="qty"><button type="button" data-dec="' + esc(l.name) + '" aria-label="Remove one ' + esc(l.name) + '">&minus;</button>' +
           '<span>' + l.qty + '</span>' +
@@ -545,7 +681,7 @@
           var nm = b.getAttribute("data-addon"), kind = b.getAttribute("data-kind");
           var src = kind === "drinks" ? DRINKS : SIDES;
           for (var i = 0; i < src.length; i++) if (src[i].name === nm) {
-            self.place({ name: src[i].name, price: src[i].price, drink: kind === "drinks" });
+            self.place({ name: src[i].cloverName || src[i].name, cloverName: src[i].cloverName || src[i].name, label: src[i].name, price: src[i].price, drink: kind === "drinks" });
           }
         };
       });
@@ -563,7 +699,7 @@
           id: self.order.id,
           name: self.name,
           phone: self.phone,
-          items: self.cart.map(function (l) { return { name: l.name, price: l.price, qty: l.qty }; }),
+          items: self.cart.map(function (l) { return { name: checkoutName(l), price: l.price, qty: l.qty }; }),
           count: self.count(),
           total: tot2,
           eta: etaLine(self.order.eta)
@@ -611,7 +747,7 @@
         if (!orderingOpen()) { self.render(); return; }
         var rootEl = self.root.host;
         var sub3 = self.subtotal(), tot3 = Math.round(sub3 * (1 + TAX) * 100) / 100;
-        var lines = self.cart.map(function (l) { return { name: l.name, price: l.price, qty: l.qty }; });
+        var lines = self.cart.map(function (l) { return { name: checkoutName(l), price: l.price, qty: l.qty }; });
         var eta = self.eta || etaWindow(new Date());
         var tk = self.orderId || ticket();
         self.orderId = tk;
@@ -675,7 +811,7 @@
           id: self.orderId,
           name: self.name,
           phone: self.phone,
-          items: self.cart.map(function (l) { return { name: l.name, price: l.price, qty: l.qty }; }),
+          items: self.cart.map(function (l) { return { name: checkoutName(l), price: l.price, qty: l.qty }; }),
           count: self.count(),
           total: Math.round(self.subtotal() * (1 + TAX) * 100) / 100,
           eta: self.eta ? etaLine(self.eta) : ""
@@ -852,6 +988,9 @@
   ].join("");
 
   loadDrinks();
+  if (window.BannaPrices) {
+    window.BannaPrices.load().then(function (catalog) { applyLiveCatalog(catalog); });
+  }
 
   if (!window.customElements.get("banna-cart")) window.customElements.define("banna-cart", BannaCart);
 

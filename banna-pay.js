@@ -184,8 +184,20 @@
 
   /* Post the order. The idempotency key is stable for a given cart + ticket, so a
      double-tap or a retry on a bad connection cannot charge the guest twice. */
+  function cloverItemName(name) {
+    if (window.BannaPrices && typeof window.BannaPrices.resolveName === "function") {
+      return window.BannaPrices.resolveName(name) || name;
+    }
+    return name;
+  }
+
   function submit(payload) {
     if (!API) return Promise.reject(Object.assign(new Error("no order API"), { guest: "Online payment isn't switched on yet. Please call us to order." }));
+    var body = Object.assign({}, payload, {
+      items: (payload.items || []).map(function (item) {
+        return Object.assign({}, item, { name: cloverItemName(item.cloverName || item.name) });
+      })
+    });
     return fetch(API + "/order", {
       method: "POST",
       credentials: "omit",
@@ -193,7 +205,7 @@
         "Content-Type": "application/json",
         "Idempotency-Key": (payload.ticket || "") + ":" + Math.round(Number(payload.total) * 100)
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
         if (!r.ok || !body.ok) {

@@ -21,6 +21,87 @@
      API rejects the billing one with 401. */
   window.BANNA_CLOVER_MID = window.BANNA_CLOVER_MID || 'NABWHEFRJNFQ1';
   window.BANNA_ORDER_API  = window.BANNA_ORDER_API  || 'https://banna-order.ermmiastec.workers.dev';
+
+  /* Live Clover prices: one /prices request per page, shared with the cart.
+     Static HTML prices stay on screen if the Worker is offline or CORS blocks. */
+  if (!window.BannaPrices) {
+    window.BannaPrices = (function () {
+      var ALIASES = {
+        'injera (regular)': 'Injera',
+        'injera (teff)': 'Teff Injera',
+        'gomen': 'Gomen - Side Order',
+        'salad': 'Salad - Side Order',
+        'rice': 'Rice - Side Order',
+        'defen misir': 'Defen Misir - Side Order',
+        'atter': 'Atter - Side Order',
+        'cabbage': 'Cabbage - Side Order',
+        'fosolia': 'Fosolia - Side Order',
+        'traditional coffee': 'Coffee',
+        'traditional tea': 'Tea',
+        'traditional eritrean/ethiopian coffee': 'Coffee',
+        'traditional eritrean/ethiopian tea': 'Tea',
+        'classic cappuccino': 'Cappuccino',
+        'cafe latte': 'Creamy Café Latte',
+        'café latte': 'Creamy Café Latte',
+        'korent herbal tea': 'Tea Korent',
+        'shakiato': 'Shakiato (Espresso & Spiced Tea Fusion)',
+        'coke': 'Coke (Glass Bottle)',
+        'topo chico': 'Topo Chico - Glass Bottle',
+        'topo chico (glass bottle)': 'Topo Chico - Glass Bottle',
+        'sparkling mineral water (large)': 'Sparkling Water - Big Bottle',
+        'sparkling mineral water (small)': 'Sparkling Water -  Small Bottle',
+        'macaroni pasta': 'Macaroni Sauces'
+      };
+      function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+      function format(n) {
+        var v = typeof n === 'number' ? n : parseFloat(String(n || '').replace(/[^0-9.]/g, ''));
+        return isFinite(v) && v > 0 ? '$' + v.toFixed(2) : '';
+      }
+      var promise = null, catalog = null, index = null;
+      function buildIndex(items) {
+        var idx = {};
+        Object.keys(items || {}).forEach(function (k) { idx[norm(k)] = { name: k, price: items[k] }; });
+        return idx;
+      }
+      function lookup(name) {
+        if (!catalog || name == null || name === '') return null;
+        if (catalog[name] != null) return Number(catalog[name]);
+        var hit = index && index[norm(name)];
+        if (hit) return Number(hit.price);
+        var mapped = ALIASES[norm(name)];
+        if (!mapped) return null;
+        if (catalog[mapped] != null) return Number(catalog[mapped]);
+        hit = index && index[norm(mapped)];
+        return hit ? Number(hit.price) : null;
+      }
+      function resolveName(name) {
+        if (!name) return '';
+        if (catalog && catalog[name] != null) return name;
+        var hit = index && index[norm(name)];
+        if (hit) return hit.name;
+        return ALIASES[norm(name)] || name;
+      }
+      function load() {
+        if (promise) return promise;
+        var api = String(window.BANNA_ORDER_API || 'https://banna-order.ermmiastec.workers.dev').replace(/\/$/, '');
+        promise = fetch(api + '/prices', { credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) {
+            var items = d && d.items;
+            if (!items || typeof items !== 'object') throw new Error('empty prices');
+            catalog = items;
+            index = buildIndex(items);
+            window.BannaPrices.catalog = catalog;
+            try { document.dispatchEvent(new CustomEvent('banna-prices', { detail: catalog })); } catch (e) {}
+            return catalog;
+          })
+          .catch(function () { catalog = null; return null; });
+        return promise;
+      }
+      return { load: load, lookup: lookup, resolveName: resolveName, format: format, norm: norm, catalog: null };
+    })();
+  }
+
   function dishPrice(p) {
     var n = parseFloat(String(p || '').replace(/[^0-9.]/g, ''));
     return isFinite(n) && n > 0 ? n : 0;
@@ -141,7 +222,9 @@
         '</div>';
       var lbAdd = box.querySelector('[data-lb-add]');
       if (lbAdd) lbAdd.addEventListener('click', function () {
-        if (window.BannaCart) window.BannaCart.add({ name: d.n, price: d.p, img: String(d.s || '').split('/').pop() });
+        if (window.BannaCart) window.BannaCart.add({
+          name: d.k || d.n, cloverName: d.k || d.n, label: d.n, price: d.p, img: String(d.s || '').split('/').pop()
+        });
         close();
       });
       box.addEventListener('click', function (e) {
@@ -156,7 +239,11 @@
       var card = t.closest('[data-dish]');
       if (!card) return;
       t.addEventListener('click', function () {
-        try { open(JSON.parse(card.getAttribute('data-dish'))); } catch (e) {}
+        try {
+          var d = JSON.parse(card.getAttribute('data-dish'));
+          d.k = card.getAttribute('data-clover-name') || d.n;
+          open(d);
+        } catch (e) {}
       });
     });
   })();
@@ -253,7 +340,9 @@
         var d;
         try { d = JSON.parse(card.getAttribute('data-dish')); } catch (e) { return; }
         if (window.BannaCart) window.BannaCart.add({
-          name: d.n, price: d.p, img: String(d.s || '').split('/').pop()
+          name: card.getAttribute('data-clover-name') || d.n,
+          cloverName: card.getAttribute('data-clover-name') || d.n,
+          label: d.n, price: d.p, img: String(d.s || '').split('/').pop()
         });
       });
     });
@@ -462,4 +551,43 @@
   window.addEventListener('pageshow', function () {
     $$('details[open]').forEach(function (d) { d.removeAttribute('open'); });
   });
+
+  /* ---------- live Clover prices on dish and drink cards ---------- */
+  (function () {
+    function apply(catalog) {
+      if (!catalog || !window.BannaPrices) return;
+      var P = window.BannaPrices;
+      $$('[data-dish]').forEach(function (card) {
+        var d;
+        try { d = JSON.parse(card.getAttribute('data-dish')); } catch (e) { return; }
+        var key = card.getAttribute('data-clover-name') || d.n;
+        var price = P.lookup(key);
+        if (price == null) return;
+        var formatted = P.format(price);
+        d.p = formatted;
+        card.setAttribute('data-dish', JSON.stringify(d));
+        var el = card.querySelector('.fan-fav-price');
+        if (!el) {
+          var h3 = card.querySelector('h3');
+          el = h3 && h3.nextElementSibling;
+        }
+        if (el) el.textContent = formatted;
+      });
+      $$('.drink-grid article').forEach(function (card) {
+        var row = card.querySelector('div[style*="justify-content:space-between"]') || card;
+        var spans = row.querySelectorAll('span');
+        var name = spans[0] ? String(spans[0].textContent || '').trim() : '';
+        var key = card.getAttribute('data-clover-name') || name;
+        var price = P.lookup(key);
+        if (price == null) return;
+        if (spans[1]) spans[1].textContent = P.format(price);
+      });
+    }
+    function start() {
+      if (!window.BannaPrices) return;
+      window.BannaPrices.load().then(apply);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  })();
 })();

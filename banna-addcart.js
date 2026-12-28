@@ -27,15 +27,20 @@
         if (!btn || btn.getAttribute("data-wired")) return;
         var spans = card.querySelectorAll("span");
         var name = txt(spans[0]);
-        var price = txt(spans[1]);
+        var priceSpan = spans[1];
         var img = card.querySelector("img");
         var file = img ? String(img.getAttribute("src") || "").split("/").pop() : "";
         if (!name) return;
         btn.setAttribute("data-wired", "1");
         btn.addEventListener("click", function () {
           if (!window.BannaCart) return;
+          var price = txt(priceSpan);
+          var clover = card.getAttribute("data-clover-name") ||
+            (window.BannaPrices ? window.BannaPrices.resolveName(name) : name);
           window.BannaCart.add({
-            name: name,
+            name: clover,
+            cloverName: clover,
+            label: name,
             price: hasPrice(price) ? price : "",
             img: file,
             drink: true
