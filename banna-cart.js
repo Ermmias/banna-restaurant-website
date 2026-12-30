@@ -378,10 +378,10 @@
   var BREAKFAST_CLOSE_MIN = 13 * 60; // 1:00 PM
   var BREAKFAST_NOTE = "Breakfast is available online until 1 PM";
   /* Clover's Breakfast category, plus breakfast-style plates the kitchen
-     lists nearby (Fritata, Egg Sandwich) and Kitcha Fitfit, which this
-     site's Breakfast menu section names. Quanta FirFir / Tibs Firfir are
-     mains, not the Clover "Firfir" breakfast plate. The $0.79 Egg side
-     stays an add-on. Sambusa is a starter and stays orderable. */
+     lists nearby (Fritata, Egg Sandwich). Kitcha Fitfit stays orderable
+     all day. Quanta FirFir / Tibs Firfir are mains, not the Clover
+     "Firfir" breakfast plate. The $0.79 Egg side stays an add-on.
+     Sambusa is a starter and stays orderable. */
   var BREAKFAST_KEYS = {
     "special ful": 1,
     "ful": 1,
@@ -390,10 +390,7 @@
     "silsi scrambled eggs": 1,
     "fritata": 1,
     "frittata": 1,
-    "egg sandwich": 1,
-    "kitcha fitfit": 1,
-    "kitcha fifit": 1,
-    "kitcha fitfit meat": 1
+    "egg sandwich": 1
   };
   function breakfastNorm(s) {
     return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
