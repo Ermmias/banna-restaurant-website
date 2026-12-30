@@ -221,12 +221,25 @@
           '</div>' +
         '</div>';
       var lbAdd = box.querySelector('[data-lb-add]');
-      if (lbAdd) lbAdd.addEventListener('click', function () {
-        if (window.BannaCart) window.BannaCart.add({
-          name: d.k || d.n, cloverName: d.k || d.n, label: d.n, price: d.p, img: String(d.s || '').split('/').pop()
-        });
-        close();
-      });
+      if (lbAdd) {
+        var lbItem = { name: d.k || d.n, cloverName: d.k || d.n, label: d.n };
+        var breakfastShut = window.BannaCart && window.BannaCart.isBreakfast &&
+          window.BannaCart.isBreakfast(lbItem) && window.BannaCart.breakfastOpen &&
+          !window.BannaCart.breakfastOpen();
+        if (breakfastShut) {
+          lbAdd.disabled = true;
+          lbAdd.textContent = window.BannaCart.breakfastNote || 'Breakfast is available online until 1 PM';
+          lbAdd.style.opacity = '0.7';
+          lbAdd.style.cursor = 'not-allowed';
+        } else {
+          lbAdd.addEventListener('click', function () {
+            if (window.BannaCart) window.BannaCart.add({
+              name: d.k || d.n, cloverName: d.k || d.n, label: d.n, price: d.p, img: String(d.s || '').split('/').pop()
+            });
+            close();
+          });
+        }
+      }
       box.addEventListener('click', function (e) {
         if (e.target === box || e.target.hasAttribute('data-close')) close();
       });
@@ -337,6 +350,7 @@
     $$('[data-dish] [data-add]').forEach(function (btn) {
       var card = btn.closest('[data-dish]');
       btn.addEventListener('click', function () {
+        if (btn.disabled) return;
         var d;
         try { d = JSON.parse(card.getAttribute('data-dish')); } catch (e) { return; }
         if (window.BannaCart) window.BannaCart.add({
@@ -346,6 +360,64 @@
         });
       });
     });
+  })();
+
+  /* After 1 PM Dallas time, breakfast cards stay visible but Add to cart is
+     disabled and a short note explains the cutoff. Rechecked on a timer so a
+     tab left open across 1 PM updates without a reload. */
+  (function () {
+    function cardItem(card) {
+      var d = {};
+      try { d = JSON.parse(card.getAttribute('data-dish') || '{}'); } catch (e) {}
+      var clover = card.getAttribute('data-clover-name') || d.n || '';
+      return { name: clover, cloverName: clover, label: d.n || clover };
+    }
+    function apply() {
+      if (!window.BannaCart || !window.BannaCart.isBreakfast) return;
+      var open = window.BannaCart.breakfastOpen();
+      var noteText = window.BannaCart.breakfastNote || 'Breakfast is available online until 1 PM';
+      $$('[data-dish]').forEach(function (card) {
+        var item = cardItem(card);
+        if (!window.BannaCart.isBreakfast(item)) return;
+        var btn = card.querySelector('[data-add]');
+        var note = card.querySelector('[data-breakfast-note]');
+        if (!open) {
+          if (btn) {
+            btn.disabled = true;
+            btn.setAttribute('aria-disabled', 'true');
+            btn.style.opacity = '0.55';
+            btn.style.cursor = 'not-allowed';
+            btn.style.boxShadow = 'none';
+          }
+          if (!note && btn && btn.parentNode) {
+            note = document.createElement('p');
+            note.setAttribute('data-breakfast-note', '1');
+            note.style.cssText = "margin:0;font:700 12.5px/1.45 'Archivo',system-ui,sans-serif;color:#C7452B;text-wrap:pretty";
+            note.textContent = noteText;
+            btn.parentNode.appendChild(note);
+          } else if (note) {
+            note.hidden = false;
+            note.textContent = noteText;
+          }
+        } else {
+          if (btn) {
+            btn.disabled = false;
+            btn.removeAttribute('aria-disabled');
+            btn.style.opacity = '';
+            btn.style.cursor = 'pointer';
+            btn.style.boxShadow = '';
+          }
+          if (note) note.hidden = true;
+        }
+      });
+    }
+    function start() {
+      apply();
+      if (!window.BannaCart) setTimeout(apply, 0);
+      setInterval(apply, 30000);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
   })();
 
   /* ---------- Google Ads: outbound order-click conversions ----------

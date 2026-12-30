@@ -369,6 +369,56 @@
     var n = dallasMinutes();
     return n >= ORDER_OPEN_MIN && n < ORDER_CLOSE_MIN;
   }
+
+  /* Breakfast is only sold online until 1:00 PM Dallas time, every day.
+     From 1:00 PM until the next day's opening the dishes stay on the menu,
+     but they cannot be added or checked out. Same America/Chicago clock as
+     the 11 AM–9 PM ordering window, so a guest in another timezone still
+     hits the Dallas cutoff. */
+  var BREAKFAST_CLOSE_MIN = 13 * 60; // 1:00 PM
+  var BREAKFAST_NOTE = "Breakfast is available online until 1 PM";
+  /* Clover's Breakfast category, plus breakfast-style plates the kitchen
+     lists nearby (Fritata, Egg Sandwich) and Kitcha Fitfit, which this
+     site's Breakfast menu section names. Quanta FirFir / Tibs Firfir are
+     mains, not the Clover "Firfir" breakfast plate. The $0.79 Egg side
+     stays an add-on. Sambusa is a starter and stays orderable. */
+  var BREAKFAST_KEYS = {
+    "special ful": 1,
+    "ful": 1,
+    "firfir": 1,
+    "scrambled eggs": 1,
+    "silsi scrambled eggs": 1,
+    "fritata": 1,
+    "frittata": 1,
+    "egg sandwich": 1,
+    "kitcha fitfit": 1,
+    "kitcha fifit": 1,
+    "kitcha fitfit meat": 1
+  };
+  function breakfastNorm(s) {
+    return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function isBreakfastName(s) {
+    return !!BREAKFAST_KEYS[breakfastNorm(s)];
+  }
+  function isBreakfastItem(item) {
+    if (!item) return false;
+    if (typeof item === "string") return isBreakfastName(item);
+    return isBreakfastName(item.cloverName) || isBreakfastName(item.name) || isBreakfastName(item.label);
+  }
+  function breakfastOpen() {
+    return dallasMinutes() < BREAKFAST_CLOSE_MIN;
+  }
+  function cartHasBreakfast(cart) {
+    return (cart || []).some(isBreakfastItem);
+  }
+  function breakfastBlocked(cart) {
+    return !breakfastOpen() && cartHasBreakfast(cart);
+  }
+  function breakfastNotice() {
+    return '<div class="closed breakfast-closed"><strong>' + BREAKFAST_NOTE +
+      '</strong><span>Remove breakfast items to check out. The rest of the menu is still available until 9pm.</span></div>';
+  }
   function closedNotice() {
     var n = dallasMinutes();
     var when = n < ORDER_OPEN_MIN ? "Online ordering opens at 11am." : "Online ordering closed at 9pm.";
@@ -437,9 +487,19 @@
       this.render();
       this._sync = (e) => { if (e.key === KEY) { this.cart = read(); this.render(); } };
       window.addEventListener("storage", this._sync);
+      var self = this;
+      this._bfOpen = breakfastOpen();
+      this._breakfastTick = setInterval(function () {
+        var now = breakfastOpen();
+        if (now === self._bfOpen) return;
+        self._bfOpen = now;
+        self.cart = read();
+        self.render();
+      }, 15000);
     }
     disconnectedCallback() {
       window.removeEventListener("storage", this._sync);
+      if (this._breakfastTick) clearInterval(this._breakfastTick);
       var i = instances.indexOf(this); if (i > -1) instances.splice(i, 1);
     }
 
@@ -502,6 +562,7 @@
       this.place(item);
     }
     place(item) {
+      if (isBreakfastItem(item) && !breakfastOpen()) return;
       var label = item.label || item.name;
       var name = item.cloverName || cloverKey({ name: item.name, price: num(item.price), cloverName: item.cloverName });
       var price = num(item.price);
@@ -518,6 +579,11 @@
       this.commit(true);
     }
     bump(name, d) {
+      if (d > 0 && !breakfastOpen()) {
+        var line = null;
+        for (var i = 0; i < this.cart.length; i++) if (this.cart[i].name === name) line = this.cart[i];
+        if (isBreakfastItem(line) || isBreakfastName(name)) return;
+      }
       this.cart = this.cart.filter(function (l) {
         if (l.name === name) l.qty += d;
         return l.qty > 0;
@@ -535,13 +601,16 @@
       var self = this;
       return this.cart.map(function (l) {
         var lsrc = l.img || thumbFor(lineLabel(l)) || thumbFor(l.name);
-        return '<div class="line">' +
+        var blocked = isBreakfastItem(l) && !breakfastOpen();
+        return '<div class="line' + (blocked ? ' line-blocked' : '') + '">' +
           (lsrc ? '<img src="' + imgBase() + esc(lsrc) + '" alt="" width="68" height="68" loading="lazy">' : '<div class="noimg"></div>') +
           '<div class="lmeta"><span class="lname">' + esc(lineLabel(l)) + '</span>' +
           '<span class="leach">' + (l.price > 0 ? money(l.price) + ' each' : 'Priced at pickup') + '</span>' +
+          (blocked ? '<span class="lflag">' + BREAKFAST_NOTE + '</span>' : '') +
           '<div class="lbot"><div class="qty"><button type="button" data-dec="' + esc(l.name) + '" aria-label="Remove one ' + esc(l.name) + '">&minus;</button>' +
           '<span>' + l.qty + '</span>' +
-          '<button type="button" data-inc="' + esc(l.name) + '" aria-label="Add one ' + esc(l.name) + '">+</button></div>' +
+          '<button type="button" data-inc="' + esc(l.name) + '" aria-label="Add one ' + esc(l.name) + '"' +
+          (blocked ? ' disabled' : '') + '>+</button></div>' +
           '<span class="ltot">' + (l.price > 0 ? money(l.price * l.qty) : '&mdash;') + '</span></div></div></div>';
       }).join("");
     }
@@ -565,11 +634,17 @@
           '<div class="grandline"><span class="glab">Total<em>' + (unpriced ? 'some items priced at pickup' : 'tax included') + '</em></span>' +
           '<span class="gtot">' + money(tot) + '</span></div>' +
           (orderingOpen()
-            ? '<button type="button" class="primary" data-go>Checkout <span aria-hidden="true">&#8594;</span></button>'
+            ? (breakfastBlocked(this.cart)
+                ? breakfastNotice()
+                : '<button type="button" class="primary" data-go>Checkout <span aria-hidden="true">&#8594;</span></button>')
             : closedNotice()) +
           '</div>';
       }
       if (this.step === "details") {
+        if (breakfastBlocked(this.cart)) {
+          this.step = "cart";
+          return this.body();
+        }
         return '<form data-details>' +
           '<div class="scrollarea">' +
           '<label>Name for the order<input name="cname" required placeholder="First and last name" value="' + esc(this.name) + '"></label>' +
@@ -583,10 +658,16 @@
           '</div>' +
           '<div class="foot">' +
           (orderingOpen()
-            ? '<button type="submit" class="primary">Continue to payment &middot; ' + money(tot) + '</button>'
+            ? (breakfastBlocked(this.cart)
+                ? breakfastNotice()
+                : '<button type="submit" class="primary">Continue to payment &middot; ' + money(tot) + '</button>')
             : closedNotice()) +
           '<button type="button" class="quiet" data-back>Back to cart</button>' +
           '</div></form>';
+      }
+      if (breakfastBlocked(this.cart)) {
+        this.step = "cart";
+        return this.body();
       }
       return '<div class="scrollarea">' +
         '<div class="paybox"><div class="payfor">Pickup order for ' + esc(this.name || "you") + '</div><div class="paytot">' + money(tot) + '</div>' +
@@ -689,6 +770,7 @@
       var back = this.root.querySelector("[data-back]"); if (back) back.onclick = function () { self.step = "cart"; self.render(); };
       var pay = this.root.querySelector("[data-pay]");
       if (pay) pay.onclick = function () {
+        if (!orderingOpen() || breakfastBlocked(self.cart)) { self.step = "cart"; self.render(); return; }
         var sub2 = self.subtotal(), tot2 = Math.round(sub2 * (1 + TAX) * 100) / 100;
         self.order = {
           id: self.orderId || ticket(), name: self.name, phone: self.phone, total: tot2,
@@ -725,7 +807,7 @@
       };
       var go = this.root.querySelector("[data-go]");
       if (go) go.onclick = function () {
-        if (!orderingOpen()) { self.render(); return; }
+        if (!orderingOpen() || breakfastBlocked(self.cart)) { self.render(); return; }
         track("begin_checkout", { currency: "USD", value: Math.round(self.subtotal() * (1 + TAX) * 100) / 100 });
         self.eta = etaWindow(new Date());
         self.step = "details"; self.render();
@@ -744,7 +826,7 @@
 
       var realpay = this.root.querySelector("[data-realpay]");
       if (realpay) realpay.onclick = function () {
-        if (!orderingOpen()) { self.render(); return; }
+        if (!orderingOpen() || breakfastBlocked(self.cart)) { self.render(); return; }
         var rootEl = self.root.host;
         var sub3 = self.subtotal(), tot3 = Math.round(sub3 * (1 + TAX) * 100) / 100;
         var lines = self.cart.map(function (l) { return { name: checkoutName(l), price: l.price, qty: l.qty }; });
@@ -803,7 +885,7 @@
       var form = this.root.querySelector("[data-details]");
       if (form) form.onsubmit = function (e) {
         e.preventDefault();
-        if (!orderingOpen()) { self.render(); return; }
+        if (!orderingOpen() || breakfastBlocked(self.cart)) { self.step = "cart"; self.render(); return; }
         self.name = form.cname.value; self.phone = form.cphone.value;
         self.orderId = self.orderId || ticket();
         logOrder({
@@ -841,6 +923,9 @@
     ".closed strong{font:800 15px 'Archivo',system-ui,sans-serif;color:" + INK + "}",
     ".closed span{font:600 13px/1.55 'Archivo',system-ui,sans-serif;color:rgba(27,21,18,.66)}",
     ".closed .primary{margin-top:6px}",
+    ".line-blocked{border-color:rgba(199,69,43,.35);background:#FDF6F3}",
+    ".lflag{display:block;margin-top:4px;font-weight:700;font-size:12px;line-height:1.4;color:" + RED + "}",
+    ".qty button[disabled]{opacity:.4;cursor:not-allowed}",
     ".bar{position:fixed;left:0;right:0;bottom:0;z-index:90050;display:flex;align-items:center;gap:14px;padding:12px clamp(12px,4vw,20px);padding-bottom:calc(12px + env(safe-area-inset-bottom));background:" + INK + ";box-shadow:0 -8px 24px rgba(27,21,18,.25)}",
     ".bmeta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}",
     ".bcount{font-weight:800;font-size:15px;color:" + SAND + ";white-space:nowrap}",
@@ -999,6 +1084,9 @@
   window.BannaCart = {
     add: function (item) { var el = instances[0]; if (el) el.add(item); },
     open: function () { var el = instances[0]; if (el) el.open(); },
-    count: function () { var el = instances[0]; return el ? el.count() : read().reduce(function (n, l) { return n + l.qty; }, 0); }
+    count: function () { var el = instances[0]; return el ? el.count() : read().reduce(function (n, l) { return n + l.qty; }, 0); },
+    breakfastOpen: breakfastOpen,
+    isBreakfast: isBreakfastItem,
+    breakfastNote: BREAKFAST_NOTE
   };
 })();
