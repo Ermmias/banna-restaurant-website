@@ -687,10 +687,16 @@
     })();
   })();
 
-  /* Microsoft Clarity: inject only when banna-config.js has a project ID. */
+  /* Microsoft Clarity: inject only when banna-config.js has a project ID,
+     and only once per page even if banna.js is evaluated more than once. */
   (function () {
     var id = String(window.BANNA_CLARITY_ID || '').trim();
-    if (!id || window.clarity) return;
+    if (!id || window.__bannaClarityLoaded) return;
+    if (document.querySelector('script[src*="clarity.ms/tag/"]')) {
+      window.__bannaClarityLoaded = true;
+      return;
+    }
+    window.__bannaClarityLoaded = true;
     try {
       (function (c, l, a, r, i, t, y) {
         c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };

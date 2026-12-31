@@ -65,7 +65,7 @@ from an async script in the `<head>` of every content page, including blog posts
 and `404.html`. Conversion labels live in `banna-config.js` and are read by `banna.js`.
 GA4 also records `cta_click`, `menu_interaction`, and `scroll_depth` so visits,
 clicks, and drop-off points are visible without changing the Ads conversions below.
-Microsoft Clarity stays off until `BANNA_CLARITY_ID` in `banna-config.js` is filled in.
+Microsoft Clarity loads from `BANNA_CLARITY_ID` in `banna-config.js` when that ID is set, once per page.
 
 | Action | Where it fires | Google Ads send_to | GA4 event |
 | --- | --- | --- | --- |
