@@ -60,12 +60,19 @@ with JPEG fallback.
 
 ## Google Ads conversions
 
-The GA4 tag (`G-9Y5F9Q5H4E`) and base Ads tag (`AW-16929805337`) load immediately
-from an async script in the `<head>` of every content page, including blog posts
-and `404.html`. Conversion labels live in `banna-config.js` and are read by `banna.js`.
-GA4 also records `cta_click`, `menu_interaction`, and `scroll_depth` so visits,
-clicks, and drop-off points are visible without changing the Ads conversions below.
-Microsoft Clarity loads from `BANNA_CLARITY_ID` in `banna-config.js` when that ID is set, once per page.
+`banna-tracking.js` runs synchronously in the `<head>` of every content page,
+including blog posts and `404.html`, before any analytics tag. It loads the GA4
+tag (`G-9Y5F9Q5H4E`) and base Ads tag (`AW-16929805337`) only for visits that
+look like a real browser in a US time zone. Automated browsers and non-US time
+zones still see the full page; they do not load GA4, Ads, or Clarity, and they
+do not fire events such as `cta_click`, `menu_interaction`, `scroll_depth`, or
+conversions. If the time zone cannot be read, tracking stays on. Add
+`?debug_tracking=1` to force the tags on while testing. Conversion labels live
+in `banna-config.js` and are read by `banna.js`. GA4 also records `cta_click`,
+`menu_interaction`, and `scroll_depth` so visits, clicks, and drop-off points
+are visible without changing the Ads conversions below. Microsoft Clarity loads
+from `BANNA_CLARITY_ID` in `banna-config.js` when that ID is set, the gate
+allowed the visit, and only once per page.
 
 | Action | Where it fires | Google Ads send_to | GA4 event |
 | --- | --- | --- | --- |

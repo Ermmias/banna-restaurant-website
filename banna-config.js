@@ -18,7 +18,8 @@
      online-ordering click send_to values. Real card checkout happens off-site.
 
    BANNA_CLARITY_ID: Microsoft Clarity project ID. banna.js injects the Clarity
-     tag only when this is non-empty, and only once per page. */
+     tag only when this is non-empty, the tracking gate allowed the visit,
+     and only once per page. */
 window.BANNA_GAS_URL = "GAS_WEBAPP_URL_PLACEHOLDER";
 window.BANNA_ADS_CONVERSION = "AW-16929805337/LSGDCISaj-ocEJmo4Yg_";
 window.BANNA_ADS_DIRECTIONS = "AW-16929805337/iUeVCMa7uawaEJmo4Yg_";
