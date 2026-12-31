@@ -1,10 +1,9 @@
-/* Banna table QR survey — two questions, shown only for utm_source=table_qr.
+/* Banna table QR survey — one question, shown only for utm_source=table_qr.
    No personal info is collected. The only outbound signal is one gtag event. */
 (function () {
   var STORAGE_KEY = 'banna_table_survey_done';
   var CARD_ID = 'banna-table-survey';
   var STYLE_ID = 'banna-table-survey-style';
-  var firstVisit = null;
   var submitted = false;
   var placeTimer = null;
 
@@ -25,13 +24,9 @@
   }
 
   function sendEvent(foundVia) {
-    var payload = {
-      first_visit: firstVisit === 'yes' || firstVisit === 'no' ? firstVisit : 'unknown',
-      found_via: foundVia
-    };
     try {
       if (typeof gtag === 'function') {
-        gtag('event', 'table_survey', payload);
+        gtag('event', 'table_survey', { found_via: foundVia });
       }
     } catch (e) {}
   }
@@ -54,9 +49,8 @@
       '#' + CARD_ID + ' .bts-close:hover,#' + CARD_ID + ' .bts-close:focus-visible{background:#F2EBE1;color:#C7452B}',
       '#' + CARD_ID + ' .bts-close:focus-visible{outline:2px solid #E8B26A;outline-offset:1px}',
       '#' + CARD_ID + ' h2{margin:0 36px 12px 0;font:700 20px/1.2 "Baloo 2",Archivo,system-ui,sans-serif}',
-      '#' + CARD_ID + ' .bts-q{margin:0 0 12px}',
-      '#' + CARD_ID + ' .bts-label{margin:0 0 8px;font:700 13.5px/1.3 Archivo,system-ui,sans-serif}',
-      '#' + CARD_ID + ' .bts-row,#' + CARD_ID + ' .bts-opts{display:flex;flex-wrap:wrap;gap:8px}',
+      '#' + CARD_ID + ' .bts-q{margin:0 0 4px}',
+      '#' + CARD_ID + ' .bts-opts{display:flex;flex-wrap:wrap;gap:8px}',
       '#' + CARD_ID + ' button.bts-opt{appearance:none;min-height:40px;padding:8px 12px;border-radius:999px;',
       'border:1px solid rgba(27,21,18,.16);background:#fff;color:#1B1512;',
       'font:600 13px Archivo,system-ui,sans-serif;cursor:pointer}',
@@ -173,17 +167,9 @@
       '<div class="bts-card">' +
         '<button type="button" class="bts-close" aria-label="Close survey">&times;</button>' +
         '<span class="bts-gold" aria-hidden="true"></span>' +
-        '<h2 id="banna-table-survey-title">Quick question</h2>' +
+        '<h2 id="banna-table-survey-title">How did you find us?</h2>' +
         '<div class="bts-q">' +
-          '<p class="bts-label" id="bts-q1">First time at Banna?</p>' +
-          '<div class="bts-row" role="group" aria-labelledby="bts-q1">' +
-            optionButton('Yes', 'yes', 'first') +
-            optionButton('No', 'no', 'first') +
-          '</div>' +
-        '</div>' +
-        '<div class="bts-q">' +
-          '<p class="bts-label" id="bts-q2">How did you find us?</p>' +
-          '<div class="bts-opts" role="group" aria-labelledby="bts-q2">' +
+          '<div class="bts-opts" role="group" aria-labelledby="banna-table-survey-title">' +
             optionButton('Google search', 'google_search', 'found') +
             optionButton('Google Maps', 'google_maps', 'found') +
             optionButton('Instagram or TikTok', 'social', 'found') +
@@ -201,21 +187,11 @@
     root.addEventListener('click', function (e) {
       var btn = e.target.closest && e.target.closest('button.bts-opt');
       if (!btn || submitted) return;
-      var group = btn.getAttribute('data-group');
       var value = btn.getAttribute('data-value');
-      if (group === 'first') {
-        firstVisit = value;
-        root.querySelectorAll('button[data-group="first"]').forEach(function (b) {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        return;
-      }
-      if (group === 'found') {
-        submitted = true;
-        markDone();
-        sendEvent(value);
-        showThanks(root);
-      }
+      submitted = true;
+      markDone();
+      sendEvent(value);
+      showThanks(root);
     });
 
     return root;
