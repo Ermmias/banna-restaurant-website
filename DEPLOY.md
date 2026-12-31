@@ -60,24 +60,25 @@ with JPEG fallback.
 
 ## Google Ads conversions
 
-The base Ads tag (`AW-16929805337`) is already in the `<head>` of all seven pages.
-Three conversion actions hang off it; two need their label pasted in.
+The GA4 tag (`G-9Y5F9Q5H4E`) and base Ads tag (`AW-16929805337`) load immediately
+from an async script in the `<head>` of every content page, including blog posts
+and `404.html`. Conversion labels live in `banna-config.js` and are read by `banna.js`.
+GA4 also records `cta_click`, `menu_interaction`, and `scroll_depth` so visits,
+clicks, and drop-off points are visible without changing the Ads conversions below.
+Microsoft Clarity loads from `BANNA_CLARITY_ID` in `banna-config.js` when that ID is set, once per page.
 
-Labels live in one place: the `window.BANNA_ADS` block near the bottom of `banna.js`.
-A label still reading `*_LABEL` simply doesn't fire — nothing breaks.
+| Action | Where it fires | Google Ads send_to | GA4 event |
+| --- | --- | --- | --- |
+| Website click to call | any `tel:` link | `AW-16929805337/eTl9CI2BqNYdEJmo4Yg_` | `click_to_call` |
+| Get Directions | any Google Maps link | `AW-16929805337/iUeVCMa7uawaEJmo4Yg_` | `get_directions` |
+| Clover outbound order click | any link to `cloveronline.com` | `AW-16929805337/zDHvCJPy1eocEJmo4Yg_` | `begin_checkout` |
+| Uber Eats outbound click | any link to `ubereats.com` | `AW-16929805337/0a6wCIeaj-ocEJmo4Yg_` | `begin_checkout` |
+| DoorDash outbound click | any link to `doordash.com` | `AW-16929805337/p9EoCL6RmeocEJmo4Yg_` | `begin_checkout` |
+| On-site Purchase | confirmed on-site Clover checkout | `AW-16929805337/LSGDCISaj-ocEJmo4Yg_` | `purchase` / `order_confirmed` |
 
-| Action | Where it fires | Status |
-| --- | --- | --- |
-| Outbound order click | any link to `cloveronline.com` | live (`LSGDCISaj-ocEJmo4Yg_`) |
-| Get Directions | any Google Maps link, all pages | paste `directionsLabel` |
-| In-house order | **temporary:** tapping "Continue to payment" | paste `internalLabel` |
-
-The in-house order conversion is deliberately firing one step early — on "Continue to
-payment" rather than on a confirmed payment — because the Clover payment backend isn't
-connected yet, so reaching that screen is the strongest purchase signal we have. It will
-over-count anyone who abandons at the card field. When real payments go live, move that
-call from the `[data-details]` submit handler back to the `[data-pay]` handler in
-`banna-cart.js`; both spots are commented.
+Outbound Clover clicks use the outbound-click label, not the Purchase label.
+Real card checkout currently happens off-site on Clover, Uber Eats, and DoorDash.
+The Purchase action stays wired for when on-site Clover checkout is enabled.
 
 To get a label: Google Ads → **Goals → Conversions** → the action → **Tag setup → Install
 manually**. In the snippet's `send_to: 'AW-16929805337/AbC_dEfGhIj'`, the part after the
@@ -88,8 +89,10 @@ slash is the label.
 Clover checkout runs on `cloveronline.com`, so we can't add a script to its confirmation
 page from here. Two ways to count it:
 
-1. **What's live now** — the outbound click to Clover is counted as the conversion. Slightly
-   over-counts (some clickers don't finish paying), works today, no Clover access needed.
+1. **What's live now** — the outbound click to Clover is counted with
+   `AW-16929805337/zDHvCJPy1eocEJmo4Yg_`. Slightly over-counts (some clickers don't
+   finish paying), works today, no Clover access needed. The on-site Purchase label
+   `LSGDCISaj-ocEJmo4Yg_` is reserved for a completed on-site checkout.
 2. **Exact** — if your Clover online-ordering dashboard has a tracking/analytics snippet
    field, paste this there:
 
